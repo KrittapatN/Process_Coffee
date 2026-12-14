@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เส้นทางกาแฟไทย</title>
+<meta name="claude:search" content="เกมจำลองธุรกิจสวนกาแฟไทยหลายปี ผู้เล่นเลือกประเภทเกษตรกร พื้นที่ตามระดับความสูง และสายพันธุ์อาราบิก้า โรบัสต้า ลิเบอริก้า หรือเอ็กเซลซ่า ปลูกใหม่หรือเริ่มจากสวนเดิม ดูแลแปลงทุกปี เจอเหตุการณ์สุ่ม เช่น ภัยแล้ง ราสนิม มอดเจาะผล แล้วโปรเสส ตาก สี คั่ว โดยเลือกซื้อหรือเช่าเครื่องจักรและขายระหว่างทางได้ เกมคำนวณต้นทุนเงินสด ค่าแรง ค่าเสื่อม และต้นทุนแฝงทุกปี">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170f0a);--ink:light-dark(#22160f,#f4ece5);--mut:light-dark(#6e5d51,#bba99b);
+--card:light-dark(#f7f1eb,#241810);--line:light-dark(#e7ddd3,#3b2a1e);
+--roast:light-dark(#3a2316,#0f0905);--cherry:light-dark(#c8102e,#ff5a6e);--leaf:light-dark(#2d7a4c,#5fc48a);
+--sel:light-dark(#fff3f0,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:19px}
+p{margin:.4em 0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--roast);color:#f6ece3;padding-top:22px;padding-bottom:14px}
+header .top{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+header p{color:#d9c6b6;max-width:62ch}
+#yr{font-family:Kanit,sans-serif;font-size:17px;color:#fff;margin-top:12px}
+#steps{display:flex;gap:4px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+#steps span{flex:none;font-size:14px;padding:6px 12px;border-radius:99px;background:#ffffff14;color:#cdb9a8}
+#steps span.on{background:var(--cherry);color:#fff}
+#steps span.ok{color:#fff;background:#ffffff26}
+.ghost{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;padding:8px 14px;min-height:44px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;padding-top:24px;padding-bottom:48px}
+@media(max-width:920px){.game{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.opt{display:block;text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px;width:100%}
+.opt:hover{border-color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--cherry);background:var(--sel)}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.opt b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;display:block}
+.opt small{display:block;color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tag.good{background:var(--leaf);color:#fff}.tag.bad{background:var(--cherry);color:#fff}
+.go{background:var(--cherry);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:48px;font-family:Kanit,sans-serif;font-size:18px}
+.go[disabled]{opacity:.4;cursor:not-allowed}
+.sec{margin-top:26px}.sec>h3{margin-bottom:10px}
+.lead{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:560px){.lead{grid-template-columns:minmax(0,1fr)}.lead svg{max-width:200px;margin:0 auto;display:block}}
+.lead p{color:var(--mut)}
+.kpi{font-family:Kanit,sans-serif;font-size:15px;color:var(--mut)}
+.kpi strong{display:block;color:var(--ink);font-size:24px;font-weight:600;line-height:1.2}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+td.n,th.n{text-align:end;white-space:nowrap}
+tr.h td{color:var(--mut)}
+tr.t td{font-weight:600;border-bottom:2px solid var(--ink)}
+.hid{font-size:12px;border:1px solid var(--mut);color:var(--mut);border-radius:6px;padding:0 5px;margin-inline-start:6px;white-space:nowrap}
+.hid.cap{border-color:var(--cherry);color:var(--cherry)}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut)}
+.warn{color:var(--cherry);font-weight:600}
+.box{background:var(--card);border-radius:16px;padding:18px}
+.sell{border:2px solid var(--leaf);border-radius:16px;padding:18px;margin-top:22px}
+.sell input[type=range]{width:100%;accent-color:var(--leaf);height:44px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.log{list-style:none;padding:0;margin:10px 0 0}
+.log li{padding:8px 12px;border-radius:10px;margin-bottom:6px;background:var(--card);font-size:15px}
+.log li.bad{border-inline-start:4px solid var(--cherry)}.log li.good{border-inline-start:4px solid var(--leaf)}
+aside .box{position:sticky;top:12px}
+aside dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0 0;font-size:15px}
+aside dt{color:var(--mut)}aside dd{margin:0;text-align:end;font-weight:600;white-space:nowrap}
+aside hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.hb{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.hb i{display:block;height:100%}
+.big{font-family:Kanit,sans-serif;font-size:30px;line-height:1.1}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:26px;background:var(--card);border-radius:6px;overflow:hidden}
+.bar .f{position:absolute;top:0;bottom:0;border-radius:6px}
+.bar .v{position:absolute;top:2px;font-size:13px;white-space:nowrap;font-weight:600}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px}
+.figs>div{border-top:3px solid var(--ink);padding-top:8px}
+.figs .neg strong{color:var(--cherry)}.figs .pos strong{color:var(--leaf)}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:9em;min-height:44px}
+details{margin-top:28px;background:var(--card);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font-family:Kanit,sans-serif;font-size:18px;min-height:32px}
+svg text{font-family:Kanit,"IBM Plex Sans Thai",sans-serif}
+.zone-band{cursor:pointer}
+.ok-m{background:var(--card);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.opt,.go{transition:border-color .15s,background .15s}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <div class="top">
+   <div>
+    <h1>เส้นทางกาแฟไทย</h1>
+    <p>ปลูกและดูแลสวนหลายปี รับมือภัยแล้ง โรค และราคาที่ขึ้นลง ตัดสินใจซื้อหรือเช่าเครื่องจักร แล้วเลือกเองว่าจะขายตรงไหน</p>
+   </div>
+   <button class="ghost" id="restart" type="button">เริ่มเกมใหม่</button>
+  </div>
+  <div id="yr"></div>
+  <nav id="steps" aria-label="ขั้นตอนของเกม"></nav>
+ </div>
+</header>
+<div class="band"><div class="in game">
+ <main id="main" aria-live="polite"></main>
+ <aside id="side"></aside>
+</div></div>
+<div class="band" style="padding-bottom:40px"><div class="in">
+ <details id="assume"><summary>สมมติฐานของโมเดล</summary><div id="assumeBody"></div></details>
+</div></div>
+
+<script>
+{
+/* ================= ข้อมูลโมเดล (ค่าประมาณเพื่อการเรียนรู้) ================= */
+const WAGE=400,FAMWAGE=350,OPP=.06,RENT_FIX=1000,PLANT=6500,TREE_OLD=1200,MAINT=.03;
+const M={
+ pulper:{name:'เครื่องสีเปลือกสด',price:35000,cap:800,rent:600,en:.3,lab:1/1500,life:8,W:30},
+ tank:{name:'ถังหมักสแตนเลส',price:45000,cap:120,rent:250,en:0,lab:0,life:10,W:30},
+ bed:{name:'แคร่ยกพื้น (ชุด 10 แคร่)',price:12000,cap:40,rent:60,en:0,lab:0,life:5,W:45},
+ dome:{name:'โรงเรือนพาราโบลา 6×12 ม.',price:65000,cap:90,rent:200,en:0,lab:0,life:10,W:45},
+ dryer:{name:'เครื่องอบลมร้อน',price:280000,cap:1500,rent:3500,en:2.5,lab:0,life:10,W:30},
+ huller:{name:'เครื่องสีกะลา',price:90000,cap:600,rent:1500,en:1,lab:1/800,life:10,W:30},
+ sorter:{name:'เครื่องคัดสี',price:450000,cap:1500,rent:6000,en:1,lab:0,life:10,W:30},
+ roaster:{name:'เครื่องคั่ว 6 กก./รอบ',price:380000,cap:200,rent:3000,en:18,lab:1/120,life:10,W:30}
+};
+const INFRA={irr:{name:'ระบบน้ำหยด',perRai:5500,life:10,lab:0},shade:{name:'ไม้บังร่ม',perRai:1200,life:20,lab:2}};
+const TYPES={
+ small:{name:'เกษตรกรรายย่อย',tag:'ต้นทุนน้อย',rai:4,cash:120000,credit:80000,rate:.07,family:2,overhead:0,retail:120,fail:.25,
+  owns:{},desc:'สวนครอบครัว ใช้แรงงานในบ้านเป็นหลัก ไม่มีเครื่องจักร'},
+ medium:{name:'สหกรณ์ / วิสาหกิจชุมชน',tag:'ต้นทุนปานกลาง',rai:20,cash:600000,credit:400000,rate:.065,family:3,overhead:25000,retail:400,fail:.15,
+  owns:{pulper:1,huller:1,bed:3,dome:1},desc:'มีเครื่องสีและโรงตากบางส่วน ยังไม่มีเครื่องคัดสีและเครื่องคั่ว'},
+ large:{name:'ฟาร์มและโรงคั่วขนาดใหญ่',tag:'ต้นทุนมาก',rai:80,cash:3000000,credit:2000000,rate:.06,family:2,overhead:180000,retail:1200,fail:.08,
+  owns:{pulper:2,tank:4,bed:8,dome:4,dryer:1,huller:2,sorter:1,roaster:1,irr:1},desc:'เครื่องจักรครบ แต่จ้างแรงงานเกือบทั้งหมดและมีค่าใช้จ่ายคงที่สูง'}
+};
+const ZONES=[
+ {id:'peak',name:'ที่สูงมาก',alt:'เกิน 1,400 ม.',where:'ดอยอินทนนท์ ขุนช่างเคี่ยน (เชียงใหม่)',rain:.35,tr:2.2,land:900,frost:.15,drought:.15,note:'อากาศเย็นจัดในฤดูหนาว ทางขึ้นลงลำบาก'},
+ {id:'high',name:'ที่สูง',alt:'1,000–1,400 ม.',where:'ดอยช้าง ดอยตุง (เชียงราย) ปางมะผ้า (แม่ฮ่องสอน)',rain:.3,tr:1.6,land:1000,frost:.07,drought:.17,note:'อากาศเย็น หมอกมาก ถนนบนดอย'},
+ {id:'mid',name:'ที่สูงปานกลาง',alt:'600–1,000 ม.',where:'น่าน แพร่ ลำปาง',rain:.3,tr:1,land:1200,frost:0,drought:.2,note:'อากาศอุ่น หน้าแล้งยาว'},
+ {id:'low',name:'ที่ราบต่ำ',alt:'ต่ำกว่า 600 ม.',where:'ชุมพร ระนอง สุราษฎร์ธานี',rain:.45,tr:.6,land:1500,frost:0,drought:.25,note:'ร้อนชื้น ฝนชุก ขนส่งสะดวก'}
+];
+const BEANS={
+ arabica:{name:'อาราบิก้า',sci:'Coffea arabica',yield:400,ratio:.16,q:82,price:300,slope:.06,pm:1,age:[0,0,.3,.7,1],rust:1,
+  fit:{low:[.35,-6],mid:[.75,-2],high:[1,1],peak:[.85,3]},desc:'กลิ่นหอมซับซ้อน ราคาต่อกิโลสูง ผลผลิตต่อไร่ต่ำ'},
+ robusta:{name:'โรบัสต้า',sci:'Coffea canephora',yield:900,ratio:.18,q:76,price:140,slope:.05,pm:.6,age:[0,.25,.7,1],rust:0,
+  fit:{low:[1,0],mid:[.85,1],high:[.5,-1],peak:[.3,-3]},desc:'รสเข้ม คาเฟอีนสูง ผลผลิตต่อไร่สูง ราคาต่อกิโลต่ำ'},
+ liberica:{name:'ลิเบอริก้า',sci:'Coffea liberica',yield:700,ratio:.10,q:75,price:220,slope:.04,pm:.8,age:[0,0,0,.4,.8,1],rust:0,
+  fit:{low:[1,0],mid:[.8,0],high:[.4,-2],peak:[.2,-4]},desc:'ต้นสูงใหญ่ ผลใหญ่ เนื้อหนา สัดส่วนเมล็ดต่อผลต่ำ'},
+ excelsa:{name:'เอ็กเซลซ่า',sci:'Coffea liberica var. dewevrei',yield:750,ratio:.12,q:78,price:260,slope:.05,pm:.9,age:[0,0,.2,.6,1],rust:0,
+  fit:{low:[.95,0],mid:[1,1],high:[.55,-1],peak:[.3,-3]},desc:'รสเปรี้ยวผลไม้ ตลาดเฉพาะกลุ่มกำลังโต'}
+};
+const FERT=[{name:'ไม่ใส่ปุ๋ย',d:'ประหยัด แต่ต้นโทรมลงทุกปี',input:0,lab:0,h:-10,q:0},
+ {name:'ปุ๋ยเคมีตามสูตร',d:'ใส่ปีละ 2 ครั้ง ตามค่าวิเคราะห์ดิน',input:2000,lab:2,h:6,q:0},
+ {name:'ปุ๋ยอินทรีย์ + เคมี',d:'ปุ๋ยหมัก มูลไก่ เสริมเคมี ดินดีระยะยาว',input:3200,lab:4,h:9,q:.7}];
+const PRUNE=[{name:'ไม่ตัดแต่ง',d:'กิ่งแน่น โรคสะสม',lab:0,h:-5,y:.92},
+ {name:'ตัดแต่งประจำปี',d:'ตัดกิ่งแห้ง กิ่งกระโดง กิ่งไขว้',lab:3,h:4,y:1},
+ {name:'ตัดต่อตอ (ฟื้นต้น)',d:'ผลผลิตปีนี้เหลือ 30% แต่สุขภาพต้นฟื้นมาก',lab:6,h:22,y:.3}];
+const WEED=[{name:'ไม่กำจัดวัชพืช',d:'หญ้าแย่งน้ำและปุ๋ย ต้นเล็กอาจตาย',input:0,lab:0,h:-8,q:0},
+ {name:'ตัดหญ้า',d:'เครื่องตัดหญ้าและแรงคน ปีละ 3 รอบ',input:300,lab:4,h:2,q:0},
+ {name:'ยาฆ่าหญ้า',d:'ใช้แรงน้อย แต่ดินเสื่อมและมีสารตกค้าง',input:600,lab:1,h:-1,q:-.3}];
+const PEST=[{name:'ไม่ป้องกัน',d:'รับความเสี่ยงโรคและแมลงเต็มที่',input:0,lab:0,h:0,m:0,q:0},
+ {name:'IPM',d:'กับดักมอด ตัดกิ่งเป็นโรค ปล่อยศัตรูธรรมชาติ',input:500,lab:1.5,h:2,m:.6,q:0},
+ {name:'พ่นสารเคมี',d:'ป้องกันได้ดีที่สุด แต่มีสารตกค้าง',input:1200,lab:1,h:1,m:.8,q:-.4}];
+const HARV=[{name:'รูดทั้งกิ่ง',d:'เร็ว ถูก ได้ผลดิบปน',rate:110,q:-1.5,def:10,loss:0},
+ {name:'เก็บเฉพาะผลสุก',d:'เก็บหลายรอบ ใช้แรงมากขึ้น',rate:45,q:0,def:2,loss:0},
+ {name:'ผลสุก + คัดลอยน้ำ',d:'แยกผลลอยและผลเสียออกอีกชั้น',rate:38,q:.8,def:0,loss:.05}];
+const PROC=[
+ {id:'natural',name:'Natural (ตากทั้งผล)',d:'ไม่ปอกเปลือก รสผลไม้หวาน ตากนานและเสี่ยงเชื้อรา',q:1,lab:1/1000,pulp:0,water:0,waste:0,days:1,dm:1.8,risk:1.4,out:'dried'},
+ {id:'honey',name:'Honey',d:'ปอกเปลือกแต่เหลือเมือก รสหวานกลมกล่อม',q:1.5,lab:1/500,pulp:1,water:.2,waste:.2,days:1,dm:1.3,risk:1.1,out:'parch'},
+ {id:'washed',name:'Washed (หมักล้าง)',d:'รสสะอาดสม่ำเสมอ ใช้น้ำมาก ต้องบำบัดน้ำเสีย',q:1,lab:1/400,pulp:1,water:.8,waste:.5,days:2,dm:1,risk:.8,out:'parch'},
+ {id:'anaerobic',name:'Anaerobic',d:'หมักในถังปิด 72–96 ชม. รสซับซ้อน ราคาสูง แต่หมักเสียได้',q:3.5,lab:1/250,pulp:1,water:.3,waste:.4,days:4,dm:1.2,risk:1,out:'parch',tank:1}];
+const DRY=[
+ {id:'patio',name:'ลานปูน',d:'มีอยู่แล้ว ถูกที่สุด แต่โดนฝนและฝุ่นง่าย',base:12,exp:1,q:0,lab:1/350},
+ {id:'bed',name:'แคร่ยกพื้น',d:'อากาศถ่ายเท แห้งสม่ำเสมอ',base:14,exp:.6,q:1,lab:1/300},
+ {id:'dome',name:'โรงเรือนพาราโบลา',d:'กันฝนได้เกือบหมด',base:10,exp:.15,q:1.2,lab:1/400},
+ {id:'dryer',name:'เครื่องอบลมร้อน',d:'2–3 วันเสร็จ ใช้พลังงาน ร้อนเกินรสด้อยลง',base:3,exp:0,q:-.8,lab:1/1500}];
+const SORT=[{name:'ไม่คัด (เกรดรวม)',d:'ขายพร้อมเมล็ดตำหนิ',rem:0,hand:0,mach:0},
+ {name:'คัดมือ',d:'ละเอียดแต่ใช้แรงมาก ~35 กก./แรง',rem:.8,hand:1/35,mach:0},
+ {name:'เครื่องคัดสี',d:'เร็ว คัดได้ราว 70%',rem:.7,hand:0,mach:1},
+ {name:'เครื่องคัดสี + คัดมือ',d:'สะอาดที่สุด',rem:.95,hand:1/60,mach:1}];
+const ROAST=[{name:'คั่วอ่อน',d:'โชว์กลิ่นของเมล็ดดี ฟ้องตำหนิ',loss:.13,fit:q=>q>=84?1.08:q<80?.85:.97},
+ {name:'คั่วกลาง',d:'สมดุล ตลาดกว้าง',loss:.15,fit:()=>1},
+ {name:'คั่วเข้ม',d:'กลบตำหนิ เหมาะเมล็ดคะแนนต่ำ',loss:.18,fit:q=>q<79?1.05:q>=84?.88:.97}];
+const FORM={cherry:'ผลเชอร์รี่สด',wet:'ผลกาแฟระหว่างโปรเสส',dried:'ผลกาแฟแห้ง',parch:'กาแฟกะลา',green:'สารกาแฟ',roasted:'กาแฟคั่ว'};
+const SETUP=[['player','ผู้เล่น'],['zone','พื้นที่'],['bean','สายพันธุ์']];
+const YEAR=[['care','ดูแลแปลง'],['harvest','เหตุการณ์และเก็บเกี่ยว'],['process','โปรเสส'],['dry','ตาก'],['mill','สี'],['roast','คั่ว'],['yearEnd','สรุปปี']];
+const STAGE_NAME={care:'ดูแลแปลง',event:'เหตุการณ์',harvest:'เก็บเกี่ยว',process:'โปรเสส',dry:'ตาก',mill:'สีและคัดเกรด',roast:'คั่วและขาย',year:'ดอกเบี้ยสิ้นปี'};
+const WHOLE_CAP=3000;
+
+/* ================= ยูทิลิตี ================= */
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('th-TH');
+const f1=n=>(Math.round(n*10)/10).toLocaleString('th-TH');
+const B=n=>(n<-.5?'−฿':'฿')+fmt(Math.abs(n));
+const B2=n=>'฿'+(Math.round(n*100)/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;
+const T=()=>TYPES[S.type],Z=()=>ZONES.find(z=>z.id===S.zone),Bn=()=>BEANS[S.bean];
+function rng(){let t=S.r+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+function seedNum(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function fresh(seed){return{seed:seed||String(1000+Math.floor(Math.random()*9000)),r:0,stage:'player',phase:'choose',type:null,zone:null,bean:null,start:'old',years:5,
+ year:1,age:0,health:75,owned:{},treeBook:0,treeRate:0,nw0:0,cash:0,market:1,wageM:1,days:0,yMul:1,evDef:0,evQ:0,careQ:0,pMul:1,
+ o:{fert:1,prune:1,weed:1,pest:1,irr:0,shade:0,harv:1,proc:2,dry:1,sort:1,roast:1,ch:'whole',m:{}},
+ kg:0,form:null,q:0,def:0,proc:null,cherry:0,ledger:[],sales:[],log:[],snaps:[],ylog:[],pct:0,saved:false}}
+const has=id=>(S.owned[id]?.n||0)>0;
+const ageF=()=>{const a=Bn().age;return S.age>=a.length?1:a[S.age-1]||0};
+const firstYield=()=>Bn().age.findIndex(x=>x>0)+1;
+const hf=()=>.6+S.health/250;
+const wage=()=>WAGE*S.wageM;
+const qEff=()=>S.q-S.def*.3;
+function gp(b,q){return b.price*Math.max(.35,1+b.slope*(q-b.q)+(q>85?.06*(q-85):0))}
+function unit(form){const g=gp(Bn(),qEff())*S.market,b=Bn();
+ return form==='cherry'?b.ratio*g*.6:form==='dried'?.5*g*.78:form==='parch'?.8*g*.78:form==='green'?g:0}
+const L_=y=>S.ledger.filter(l=>y==null||l.y===y);
+function fin(y){const L=L_(y),k=t=>sum(L.filter(l=>l.k===t),l=>l.a);const rev=sum(S.sales.filter(s=>y==null||s.y===y),s=>s.a);
+ const r={rev,op:k('op'),cap:k('cap'),dep:k('dep'),hid:k('hid')};r.cf=r.rev-r.op-r.cap;r.acc=r.rev-r.op-r.dep;r.econ=r.acc-r.hid;return r}
+const machBook=()=>sum(Object.values(S.owned),o=>o.book);
+const netWorth=()=>S.cash+machBook()+S.treeBook;
+function laborLines(pd,cap,what){const fam=Math.min(pd,cap),hired=pd-fam,L=[];
+ if(hired>.05)L.push({l:`จ้างแรงงาน${what} ${f1(hired)} แรง × ฿${fmt(wage())}`,c:'ค่าจ้างแรงงาน',a:hired*wage(),k:'op'});
+ if(fam>.05)L.push({l:`แรงงานครอบครัว${what} ${f1(fam)} แรง (ค่าเสียโอกาส ฿${FAMWAGE}/วัน)`,c:'แรงงานครอบครัว',a:fam*FAMWAGE,k:'hid'});
+ return L}
+const famCap=days=>T().family*days*.8;
+function moveMarket(v){S.market=clamp(S.market*(1+(rng()-.5)*(v||.08)),.75,1.3)}
+function say(t,k){S.log.push({y:S.year,t,k:k||''})}
+
+/* ================= เครื่องจักร: ซื้อหรือเช่า ================= */
+function mInfo(id,kg){const m=M[id],own=S.owned[id]?.n||0,capU=m.cap*m.W,excess=Math.max(0,kg-own*capU),units=Math.ceil(excess/capU-1e-9);
+ return{m,own,excess,units,buy:units*m.price,rent:excess>0?excess/m.cap*m.rent+RENT_FIX:0}}
+function mLines(id,kg){const i=mInfo(id,kg),m=i.m,mode=S.o.m[id]||'rent',L=[];
+ if(i.excess>0){if(mode==='buy')L.push({l:`ซื้อ${m.name} ${i.units} เครื่อง`,c:'ลงทุนเครื่องจักร',a:i.buy,k:'cap',buy:id,units:i.units});
+  else L.push({l:`เช่า${m.name} ${f1(i.excess/m.cap)} วัน-เครื่อง × ฿${fmt(m.rent)} + ค่าขนย้าย`,c:'ค่าเช่าเครื่องจักร',a:i.rent,k:'op'})}
+ if(m.en)L.push({l:`พลังงาน${m.name} ${fmt(kg)} กก. × ฿${m.en}`,c:'พลังงานและน้ำ',a:kg*m.en,k:'op'});
+ return{L,pd:kg*m.lab}}
+function addAsset(id,units,price,life){const o=S.owned[id]||(S.owned[id]={n:0,book:0,rate:0});o.n+=units;o.book+=price;o.rate+=price/life}
+function machineBox(id,kg){const i=mInfo(id,kg),m=i.m,mode=S.o.m[id]||'rent';
+ if(i.excess<=0)return`<div class="ok-m"><b>${m.name}</b> มีอยู่ ${i.own} เครื่อง พอสำหรับ ${fmt(kg)} กก. จ่ายแค่ค่าพลังงาน</div>`;
+ const rk=m.rent/m.cap,be=i.buy/rk;
+ return`<div class="sec"><h3>${m.name}${i.own?` · มี ${i.own} เครื่อง ไม่พอสำหรับ ${fmt(kg)} กก.`:''}</h3><div class="grid">
+ ${opt('m',id+':buy',mode==='buy',`ซื้อ ${i.units} เครื่อง ${B(i.buy)}`,`ใช้ได้ ${m.life} ปี ค่าเสื่อม ${B(i.buy/m.life)}/ปี ซ่อมบำรุง ${B(i.buy*MAINT)}/ปี เหลือมูลค่าซากตอนจบเกม`)}
+ ${opt('m',id+':rent',mode==='rent',`เช่า ${B(i.rent)}`,`${f1(i.excess/m.cap)} วัน-เครื่อง × ฿${fmt(m.rent)} + ขนย้าย ฿${fmt(RENT_FIX)} ต้องจ่ายทุกปีที่ใช้`)}
+ </div><p class="note">ซื้อคุ้มกว่าเช่าเมื่อใช้รวมเกินราว ${fmt(be)} กก. หรือประมาณ ${f1(be/Math.max(1,i.excess))} ปีที่ปริมาณเท่านี้</p></div>`}
+
+/* ================= แผนต้นทุน (ไม่เปลี่ยนสถานะ) ================= */
+const PLAN={
+ care(){const t=T(),z=Z(),rai=t.rai,yg=ageF()===0,o=S.o,F=FERT[o.fert],P=PRUNE[o.prune],W=WEED[o.weed],X=PEST[o.pest];const L=[];
+  const newY1=S.start==='new'&&S.year===1;
+  if(newY1)L.push({l:`ต้นกล้า เตรียมหลุม ปุ๋ยรองก้นหลุม ${rai} ไร่ × ฿${fmt(PLANT)}`,c:'ลงทุนปลูกใหม่',a:rai*PLANT,k:'cap'});
+  if(t.overhead)L.push({l:'ค่าใช้จ่ายคงที่ (เงินเดือน QC ใบรับรอง ประกัน)',c:'ค่าใช้จ่ายคงที่',a:t.overhead,k:'op'});
+  const mt=sum(Object.entries(S.owned).filter(([id])=>M[id]),([id,v])=>v.n*M[id].price*MAINT);
+  if(mt)L.push({l:'ซ่อมบำรุงเครื่องจักร 3% ของราคา',c:'ซ่อมบำรุง',a:mt,k:'op'});
+  if(F.input)L.push({l:`${F.name} ${rai} ไร่ × ฿${fmt(F.input*(yg?.6:1))}`,c:'ปัจจัยการผลิต',a:F.input*rai*(yg?.6:1),k:'op'});
+  if(W.input)L.push({l:`${W.name} ${rai} ไร่ × ฿${W.input}`,c:'ปัจจัยการผลิต',a:W.input*rai,k:'op'});
+  if(X.input)L.push({l:`${X.name} ${rai} ไร่ × ฿${fmt(X.input)}`,c:'ปัจจัยการผลิต',a:X.input*rai,k:'op'});
+  let pd=rai*(2+F.lab+P.lab+W.lab+X.lab)+(newY1?rai*10:0);
+  ['irr','shade'].forEach(id=>{if(o[id]&&!has(id)){const I=INFRA[id];L.push({l:`ลงทุน${I.name} ${rai} ไร่ × ฿${fmt(I.perRai)}`,c:'ลงทุนโครงสร้างแปลง',a:rai*I.perRai,k:'cap',infra:id});pd+=rai*I.lab}});
+  L.push(...laborLines(pd,t.family*100,'ดูแลแปลงทั้งปี'));
+  Object.entries(S.owned).forEach(([id,v])=>{const d=Math.min(v.book,v.rate);if(d>1)L.push({l:'ค่าเสื่อม: '+(M[id]||INFRA[id]).name+(v.n>1&&M[id]?' × '+v.n:''),c:'ค่าเสื่อมราคา',a:d,k:'dep',dep:id})});
+  if(S.treeRate)L.push({l:S.start==='new'?'ค่าเสื่อมทุนปลูกต้นกาแฟ (เฉลี่ย 20 ปี)':`ค่าเสื่อมต้นกาแฟ ${rai} ไร่ × ฿${fmt(TREE_OLD)}`,c:'ค่าเสื่อมราคา',a:Math.min(S.treeBook,S.treeRate),k:'dep',dep:'tree'});
+  L.push({l:`ค่าเสียโอกาสที่ดิน ${rai} ไร่ × ฿${fmt(z.land)}`,c:'ค่าเสียโอกาสที่ดิน',a:rai*z.land,k:'hid'});
+  const dh=F.h+P.h+W.h*(yg?1.8:1)+X.h-3;
+  return{L,days:240,avg:.5,dh,info:[['แรงงานที่ต้องใช้',f1(pd)+' แรง'],['สุขภาพต้นหลังดูแล (ก่อนเหตุการณ์)',fmt(clamp(S.health+dh,0,100))+'/100'],['ต้นอายุ',S.age+' ปี · '+(yg?'ยังไม่ให้ผล':'ให้ผล '+Math.round(ageF()*100)+'%')]]}},
+ harvest(){const t=T(),z=Z(),b=Bn(),h=HARV[S.o.harv];
+  const exp=t.rai*b.yield*b.fit[z.id][0]*ageF()*hf()*S.yMul*S.pMul;const L=[];
+  L.push(...laborLines(exp/h.rate,t.family*60,'เก็บเกี่ยว'));
+  L.push({l:`ขนส่งผลสดลงจากแปลง ${fmt(exp)} กก. × ฿${z.tr}`,c:'ขนส่ง',a:exp*z.tr,k:'op'});
+  return{L,days:60,avg:.5,exp,info:[['ผลสดที่คาดว่าจะได้',fmt(exp)+' กก.'],['แรงงานเก็บ',f1(exp/h.rate)+' แรง'],['ค่าแรงปีนี้',B(wage())+'/วัน']]}},
+ process(){const p=PROC[S.o.proc],kg=S.kg,t=T();const L=[];let pd=kg*p.lab;const ms=[];
+  if(p.pulp){const r=mLines('pulper',kg);L.push(...r.L);pd+=r.pd;ms.push('pulper')}
+  if(p.tank){const r=mLines('tank',kg);L.push(...r.L);ms.push('tank');L.push({l:'ยีสต์ วาล์ว CO₂ และเครื่องวัด',c:'ปัจจัยการผลิต',a:kg*2.5,k:'op'})}
+  if(p.water)L.push({l:'ค่าน้ำและสูบน้ำ',c:'พลังงานและน้ำ',a:kg*p.water,k:'op'});
+  if(p.waste)L.push({l:'บำบัดน้ำเสียและเปลือก',c:'พลังงานและน้ำ',a:kg*p.waste,k:'op'});
+  L.push(...laborLines(pd,famCap(p.days),'คัดผลและหมัก'));
+  return{L,days:p.days,avg:1,ms,kgM:kg,info:[['ระยะเวลา',p.days+' วัน'],...(p.tank?[['โอกาสหมักเสีย',Math.round(t.fail*100)+'%']]:[])]}},
+ dry(){const d=DRY[S.o.dry],p=PROC.find(x=>x.id===S.proc),z=Z(),kg=S.kg;
+  const days=Math.round(d.id==='dryer'?d.base:d.base*p.dm);const L=[],ms=[];
+  if(d.id==='patio')L.push({l:`ผ้าใบและวัสดุสิ้นเปลือง ${fmt(kg)} กก. × ฿0.2`,c:'ปัจจัยการผลิต',a:kg*.2,k:'op'});
+  else{const r=mLines(d.id,kg);L.push(...r.L);ms.push(d.id)}
+  L.push(...laborLines(kg*d.lab*(p.id==='natural'?1.4:1),famCap(days),'กลับเมล็ดและเก็บ'));
+  const rp=Math.min(.95,z.rain*Math.min(1.6,days/12));
+  return{L,days,avg:1,rp,ms,kgM:kg,info:[['ระยะเวลาตาก',days+' วัน'],['โอกาสฝนตกช่วงตาก',Math.round(rp*100)+'%'],['ความเสียหายถ้าฝนตก',d.exp===0?'ไม่มี':d.exp<.3?'น้อย':d.exp<.8?'ปานกลาง':'สูง']]}},
+ mill(){const s=SORT[S.o.sort],kg=S.kg,nat=S.form==='dried';const g=kg*(nat?.5:.8);const L=[],ms=['huller'];
+  const r=mLines('huller',kg);L.push(...r.L);let pd=r.pd+g*s.hand;
+  if(s.mach){const r2=mLines('sorter',g);L.push(...r2.L);ms.push('sorter')}
+  L.push(...laborLines(pd,famCap(10),'สีและคัดเมล็ด'));
+  const rm=g*S.def/100*s.rem;
+  return{L,days:10,avg:1,g,rm,ms,kgs:{huller:kg,sorter:g},info:[['สารกาแฟหลังสี',fmt(g)+' กก.'],['เมล็ดตำหนิที่คัดออก',fmt(rm)+' กก.'],['ตำหนิคงเหลือ',f1(S.def*(1-s.rem))+'%']]}},
+ roast(){const r=ROAST[S.o.roast],t=T(),kg=S.kg,ro=kg*(1-r.loss),qe=qEff();
+  const uw=gp(Bn(),qe)*S.market/(1-r.loss)*1.85*r.fit(qe),ur=uw*1.75;
+  const rk=S.o.ch==='retail'?Math.min(ro,t.retail):0,wk=ro-rk,full=Math.min(wk,WHOLE_CAP),over=wk-full;
+  const rev=rk*ur+full*uw+over*uw*.75;const L=[];
+  const m=mLines('roaster',kg);L.push(...m.L);
+  if(wk)L.push({l:`ถุงวาล์ว 1 กก. ขายส่ง ${fmt(wk)} กก. × ฿20`,c:'บรรจุภัณฑ์และการตลาด',a:wk*20,k:'op'});
+  if(rk)L.push({l:`ถุง 250 ก. ฉลาก ขายปลีก ${fmt(rk)} กก. × ฿56`,c:'บรรจุภัณฑ์และการตลาด',a:rk*56,k:'op'},{l:'การตลาดออนไลน์และค่าธรรมเนียมแพลตฟอร์ม 20%',c:'บรรจุภัณฑ์และการตลาด',a:rk*ur*.2,k:'op'});
+  L.push({l:'จดแจ้ง อย. ฉลาก และตัวอย่างชิมให้ลูกค้า',c:'บรรจุภัณฑ์และการตลาด',a:8000,k:'op'},{l:'กาแฟคั่วค้างสต็อกและเสียหาย 5%',c:'บรรจุภัณฑ์และการตลาด',a:rev*.05,k:'op'});
+  L.push({l:`ขนส่งถึงลูกค้า ${fmt(ro)} กก. × ฿3`,c:'ขนส่ง',a:ro*3,k:'op'});
+  L.push(...laborLines(m.pd+wk/300+rk/60,famCap(30)*.6,'คั่วและแพ็ก'));
+  return{L,days:30,avg:.5,rev,ro,ms:['roaster'],kgM:kg,info:[['กาแฟคั่วที่ได้',fmt(ro)+' กก.'],['ราคาขายส่ง',B(uw)+'/กก.'],...(rk?[['ขายปลีก',fmt(rk)+' กก. × '+B(ur)]]:[]),...(over>0?[['เกินความต้องการตลาด',fmt(over)+' กก. ลด 25%']]:[]),['รายได้คาดการณ์',B(rev)]]}}
+};
+const need=pl=>sum(pl.L.filter(l=>l.k==='op'||l.k==='cap'),l=>l.a);
+const canPay=pl=>need(pl)<=S.cash+T().credit+1;
+
+/* ================= บันทึกบัญชี ================= */
+function push(stage,l){S.ledger.push({y:S.year,s:stage,l:l.l,c:l.c,a:l.a,k:l.k});if(l.k==='op'||l.k==='cap')S.cash-=l.a}
+function carry(stage,days,avg){
+ const loan=Math.max(0,-S.cash);
+ if(loan>0)push(stage,{l:`ดอกเบี้ยเงินกู้ ${(T().rate*100).toFixed(1)}%/ปี (${days} วัน)`,c:'ดอกเบี้ย',a:loan*T().rate*days/365*avg,k:'op'});
+ const tied=Math.max(0,T().cash-Math.max(0,S.cash));
+ if(tied>0)push(stage,{l:'ค่าเสียโอกาสเงินทุนตัวเอง 6%/ปี',c:'ค่าเสียโอกาสเงินทุน',a:tied*OPP*days/365*avg,k:'hid'});
+ S.days+=days}
+function book(stage,pl){
+ pl.L.forEach(l=>{push(stage,l);
+  if(l.buy)addAsset(l.buy,l.units,l.a,M[l.buy].life);
+  if(l.infra)addAsset(l.infra,1,l.a,INFRA[l.infra].life);
+  if(l.dep==='tree')S.treeBook-=l.a;else if(l.dep)S.owned[l.dep].book-=l.a});
+ carry(stage,pl.days,pl.avg)}
+function snap(label){const f=fin(S.year),v=S.kg*unit(S.form);S.snaps.push({y:S.year,l:label,e:f.econ+v})}
+
+/* ================= เหตุการณ์ประจำปี ================= */
+function events(){
+ const z=Z(),b=Bn(),t=T(),o=S.o,X=PEST[o.pest],yg=ageF()===0,irr=has('irr'),sh=has('shade')&&S.owned.shade.y<S.year;
+ let any=false;S.yMul=1;S.evDef=0;S.evQ=0;
+ const hit=(p)=>rng()<p;
+ if(hit(z.drought)){any=true;const m=irr?.2:sh?.5:1;S.yMul*=1-.25*m;S.health-=10*m;
+  say(`ภัยแล้ง ฝนทิ้งช่วงนาน${irr?' ระบบน้ำหยดช่วยไว้ได้มาก':sh?' ไม้บังร่มช่วยลดความเสียหายครึ่งหนึ่ง':''} ผลผลิตลด ${Math.round(25*m)}%`,'bad');
+  if(yg&&!irr&&o.weed===0){const c=t.rai*.15*PLANT;push('event',{l:'ปลูกซ่อมต้นกล้าที่ตาย 15%',c:'ลงทุนปลูกใหม่',a:c,k:'op'});S.health-=10;say(`ต้นกล้าตาย 15% จากแล้งและหญ้าแย่งน้ำ ต้องปลูกซ่อม ${B(c)}`,'bad')}}
+ if(z.frost&&hit(z.frost)){any=true;const m=sh?.35:1;S.yMul*=1-.3*m;S.health-=15*m;say(`น้ำค้างแข็งลงยอดดอย ใบไหม้${sh?' ไม้บังร่มช่วยกันไว้ได้':''} ผลผลิตลด ${Math.round(30*m)}%`,'bad')}
+ if(b.rust&&hit(z.id==='low'||z.id==='mid'?.3:.18)){any=true;let m=1-X.m;if(S.health>75)m*=.5;S.yMul*=1-.2*m;S.health-=12*m;
+  say(`โรคราสนิมระบาด${X.m?` (${X.name}ช่วยลดความเสียหาย)`:''}${S.health>75?' ต้นแข็งแรงจึงเสียหายน้อยลง':''} ผลผลิตลด ${Math.round(20*m)}%`,'bad')}
+ if(!yg&&hit(z.id==='low'?.3:.2)){any=true;const m=1-X.m;S.evDef+=8*m;S.yMul*=1-.1*m;say(`มอดเจาะผลกาแฟระบาด${X.m?` (${X.name}ช่วยไว้)`:''} ตำหนิเพิ่ม ${f1(8*m)}%`,'bad')}
+ if(hit(.08)){any=true;const c=t.rai*500;push('event',{l:'ซ่อมแซมแปลงหลังพายุ',c:'ซ่อมบำรุง',a:c,k:'op'});S.health-=12;S.yMul*=.92;say(`พายุฝนและดินสไลด์ กิ่งหัก ต้องซ่อมแปลง ${B(c)}`,'bad')}
+ if(hit(.15)){any=true;S.wageM*=1.25;say(`แรงงานขาดแคลน ค่าจ้างปีนี้ขึ้นเป็น ${B(wage())}/วัน`,'bad')}
+ if(hit(.12)){any=true;S.market=clamp(S.market*1.15,.75,1.3);say('ราคากาแฟโลกพุ่ง ราคารับซื้อในประเทศขึ้นตาม','good')}
+ else if(hit(.1)){any=true;S.market=clamp(S.market*.87,.75,1.3);say('ราคากาแฟโลกร่วง ผู้รับซื้อกดราคา','bad')}
+ if(S.yMul>=1&&hit(.15)){any=true;S.yMul*=1.1;S.evQ+=.5;say('ฝนดี อากาศเหมาะ ติดดอกติดผลดก','good')}
+ if(!any)say('ปีนี้ไม่มีเหตุการณ์ใหญ่');
+ S.health=clamp(S.health,0,100)}
+
+/* ================= ทำขั้นตอน ================= */
+const DO={
+ care(){const pl=PLAN.care();book('care',pl);
+  if(S.start==='new'&&S.year===1){S.treeBook=T().rai*PLANT;S.treeRate=S.treeBook/20}
+  if(S.owned.shade&&S.owned.shade.y==null)S.owned.shade.y=S.year;
+  S.health=clamp(S.health+pl.dh,0,100);S.pMul=PRUNE[S.o.prune].y;
+  S.careQ=FERT[S.o.fert].q+WEED[S.o.weed].q+PEST[S.o.pest].q+(has('shade')&&S.owned.shade.y<S.year?.8:0);
+  events();S.stage='harvest';S.phase='events'},
+ harvest(){const pl=PLAN.harvest(),z=Z(),b=Bn(),h=HARV[S.o.harv];book('harvest',pl);
+  let kg=pl.exp*(.9+rng()*.2);if(h.loss)kg*=1-h.loss;
+  S.q=b.q+b.fit[z.id][1]+S.careQ+(S.health-70)/15+h.q+S.evQ;S.def=3+h.def+S.evDef;
+  S.kg=kg;S.cherry=kg;S.form='cherry';moveMarket(.06);snap('ขายผลเชอร์รี่สด');S.phase='sell';S.pct=0},
+ process(){const pl=PLAN.process(),p=PROC[S.o.proc],b=Bn();book('process',pl);S.proc=p.id;
+  if(p.tank){if(rng()<T().fail){S.q-=3;S.def+=3;say('ถังหมักควบคุมอุณหภูมิไม่อยู่ เกิดกลิ่นหมักเกิน คุณภาพลดลง','bad')}else{S.q+=p.q*b.pm;say('หมักไร้อากาศสำเร็จ ได้กลิ่นผลไม้ซับซ้อน','good')}}
+  else S.q+=p.q*b.pm;
+  S.form='wet';S.stage='dry';S.phase='choose'},
+ dry(){const pl=PLAN.dry(),d=DRY[S.o.dry],p=PROC.find(x=>x.id===S.proc),b=Bn();book('dry',pl);
+  S.q+=d.q;let loss=0;
+  if(rng()<pl.rp){const dm=d.exp*p.risk;if(dm>0){S.q-=2.5*dm;S.def+=6*dm;loss=.04*dm;say(`ฝนตกระหว่างตาก เมล็ดชื้นขึ้นรา น้ำหนักหาย ${f1(loss*100)}%`,'bad')}else say('ฝนตกระหว่างตาก แต่เครื่องอบไม่ได้รับผลกระทบ','good')}
+  else say('ฟ้าเปิดตลอดช่วงตาก เมล็ดแห้งสวย','good');
+  S.kg=S.kg*b.ratio*(p.out==='dried'?2:1.25)*(1-loss);S.form=p.out;moveMarket(.06);snap('ขาย'+FORM[S.form]);S.phase='sell';S.pct=0},
+ mill(){const pl=PLAN.mill(),s=SORT[S.o.sort],b=Bn();book('mill',pl);
+  if(pl.rm>0){const a=pl.rm*b.price*.22*S.market;S.sales.push({y:S.year,s:'mill',l:`ขายเมล็ดตกเกรด ${fmt(pl.rm)} กก.`,a});S.cash+=a;say(`คัดเมล็ดตำหนิออก ${fmt(pl.rm)} กก. ขายเป็นเกรดต่ำได้ ${B(a)}`)}
+  S.def*=1-s.rem;S.kg=pl.g-pl.rm;S.form='green';moveMarket(.06);snap('ขายสารกาแฟ');S.phase='sell';S.pct=0},
+ roast(){const pl=PLAN.roast();book('roast',pl);
+  S.sales.push({y:S.year,s:'roast',l:`ขายกาแฟคั่ว ${fmt(pl.ro)} กก.`,a:pl.rev});S.cash+=pl.rev;
+  say(`คั่วและขายกาแฟ ${fmt(pl.ro)} กก. ได้ ${B(pl.rev)}`,'good');S.kg=0;endYear()}
+};
+const NEXT={harvest:'process',dry:'mill',mill:'roast'};
+function sell(){const k=S.kg*S.pct/100;
+ if(k>0){const a=k*unit(S.form);S.sales.push({y:S.year,s:S.stage,l:`ขาย${FORM[S.form]} ${fmt(k)} กก.`,a});S.cash+=a;S.kg-=k;say(`ขาย${FORM[S.form]} ${fmt(k)} กก. ได้ ${B(a)}`,'good')}
+ if(S.kg<.5){S.kg=0;endYear();return}
+ S.stage=NEXT[S.stage];S.phase='choose';S.pct=0}
+function endYear(){carry('year',Math.max(0,365-S.days),.6);
+ const f=fin(S.year);S.snaps.push({y:S.year,l:'ผลจริงปีนี้',e:f.econ,me:1});
+ S.ylog.push({y:S.year,age:S.age,h:S.health,kg:S.cherry,q:S.cherry?qEff():null,cash:S.cash,nw:netWorth(),...f});
+ S.stage='yearEnd';S.phase='done'}
+function nextYear(){
+ if(S.year>=S.years){finalize();return}
+ S.year++;S.age++;S.wageM=Math.pow(1.03,S.year-1);S.market=clamp(S.market*(1+(rng()-.5)*.16),.75,1.3);
+ Object.assign(S,{kg:0,form:null,q:0,def:0,proc:null,cherry:0,days:0,stage:'care',phase:'choose',pct:0});S.o.irr=0;S.o.shade=0;S.o.prune=1}
+function finalize(){S.stage='final';S.phase='done';
+ if(!S.saved){S.saved=true;try{const h=JSON.parse(localStorage.getItem('thai-coffee-runs-v2')||'[]');const f=fin();
+  h.unshift({seed:S.seed,type:S.type,zone:S.zone,bean:S.bean,start:S.start,years:S.years,nw:netWorth()-S.nw0,e:f.econ});
+  localStorage.setItem('thai-coffee-runs-v2',JSON.stringify(h.slice(0,12)))}catch(e){}}}
+function initGame(){const t=T();S.cash=t.cash;S.r=seedNum(S.seed);S.owned={};
+ Object.entries(t.owns).forEach(([id,n])=>{const p=M[id]?M[id].price*n:INFRA[id].perRai*t.rai,life=(M[id]||INFRA[id]).life;S.owned[id]={n,book:p*.5,rate:p/life,y:0}});
+ if(S.start==='old'){S.age=6;S.health=72;S.treeBook=t.rai*TREE_OLD*14;S.treeRate=t.rai*TREE_OLD}else{S.age=1;S.health=85;S.treeBook=0;S.treeRate=0}
+ S.year=1;S.wageM=1;S.market=1;S.nw0=netWorth();S.stage='care';S.phase='choose'}
+
+/* ================= ภาพ ================= */
+function tray(form,proc){
+ const pal={cherry:['#c8102e','#8e0a1f'],wet:proc==='natural'?['#b3122c','#7a0b1c']:proc==='honey'?['#d9a441','#a8761f']:proc==='anaerobic'?['#a65a2a','#6e3816']:['#efe2bf','#c9b68a'],
+  dried:['#5c1f1c','#3a1210'],parch:['#eadcb6','#c4af80'],green:['#a3b38c','#77866a'],roasted:['#5a3420','#2c180d']}[form||'cherry'];
+ const round=form==='cherry'||(form==='wet'&&proc==='natural');let g='';
+ [[0,0],[-38,-14],[36,-18],[-20,26],[24,24],[-56,18],[58,10],[0,-40],[-34,-48],[38,-50],[-8,52],[50,46],[-52,50]].forEach(([x,y],i)=>{const a=(i*47)%180-90;
+  g+=round?`<g transform="translate(${110+x} ${110+y})"><circle r="17" fill="${pal[0]}"/><path d="M-17 2a17 17 0 0 0 34 0a17 15 0 0 1-34 0z" fill="${pal[1]}" opacity=".7"/><circle cx="-6" cy="-7" r="4.5" fill="#fff" opacity=".45"/></g>`
+  :`<g transform="translate(${110+x} ${110+y}) rotate(${a})"><ellipse rx="14" ry="19" fill="${pal[0]}"/><path d="M14 0a14 19 0 0 1-28 0a14 12 0 0 0 28 0z" fill="${pal[1]}" opacity=".7"/><path d="M0-15c-5 6 5 12 0 30" stroke="${pal[1]}" stroke-width="2.5" fill="none"/></g>`});
+ return`<svg viewBox="0 0 220 230" role="img" aria-label="กระด้ง${FORM[form]||''}"><ellipse cx="110" cy="124" rx="104" ry="100" fill="#000" opacity=".12"/><circle cx="110" cy="112" r="104" fill="#c99f62"/><circle cx="110" cy="112" r="94" fill="#d8b37a"/>${[80,64,48,32].map(r=>`<circle cx="110" cy="112" r="${r}" fill="none" stroke="#b88c50" stroke-width="1.5" opacity=".6"/>`).join('')}<circle cx="110" cy="112" r="104" fill="none" stroke="#8c6532" stroke-width="5"/>${form?g:''}</svg>`}
+function tree(){
+ const s=.45+Math.min(1,S.age/6)*.55,h=S.health/100,leaf=`hsl(${40+h*95} ${35+h*20}% ${30+(1-h)*14}%)`,dark=`hsl(${40+h*95} ${40+h*15}% ${20+(1-h)*10}%)`;
+ const cl=[[-40,-60],[40,-70],[0,-110],[-55,-20],[55,-25],[-20,-80],[25,-40],[-10,-140]];
+ const fruit=ageF()>0?Math.round(ageF()*14):0;let berries='';
+ for(let i=0;i<fruit;i++){const a=i*2.4,r=25+(i*13)%45;berries+=`<circle cx="${Math.cos(a)*r}" cy="${-60+Math.sin(a)*r*.9}" r="5" fill="#c8102e"/>`}
+ return`<svg viewBox="0 0 220 230" role="img" aria-label="ต้นกาแฟอายุ ${S.age} ปี สุขภาพ ${Math.round(S.health)}">
+ <ellipse cx="110" cy="208" rx="80" ry="12" fill="#000" opacity=".14"/><path d="M20 210Q110 196 200 210V230H20Z" fill="#7b5236"/>
+ <g transform="translate(110 205) scale(${s})"><path d="M-6 0C-4-40-6-70 0-110C4-70 6-40 6 0Z" fill="#5a3a26"/>
+ ${cl.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${44-i*2}" ry="${32-i}" fill="${i%2?dark:leaf}"/>`).join('')}${berries}</g></svg>`}
+function mountain(){
+ const bands=[['peak',40,148,'#7d9c93'],['high',148,226,'#3f7458'],['mid',226,296,'#4b8a4a'],['low',296,370,'#6a9a3a']];
+ const lab={peak:[330,122],high:[300,196],mid:[260,270],low:[250,343]};
+ const trees=[[420,262],[520,300],[610,330],[440,340],[90,345],[455,205],[110,300]];const sel=bands.find(b=>b[0]===S.zone);
+ return`<svg viewBox="0 0 800 370" role="img" aria-label="ภาพตัดภูเขาแบ่งพื้นที่ตามระดับความสูง">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c98a"/><stop offset="1" stop-color="#fde9d0"/></linearGradient>
+ <clipPath id="mt"><path d="M0 370V330C110 300 200 140 330 40C420 100 560 230 800 320V370Z"/></clipPath></defs>
+ <rect width="800" height="370" fill="url(#sky)"/><circle cx="640" cy="90" r="38" fill="#fff4d8"/>
+ <path d="M380 370C500 220 560 160 640 140C700 170 760 220 800 230V370Z" fill="#c9b79c" opacity=".7"/>
+ <g clip-path="url(#mt)">${bands.map(([id,y1,y2,c])=>`<rect class="zone-band" data-act="zone" data-v="${id}" x="0" y="${y1}" width="800" height="${y2-y1}" fill="${c}" opacity="${!S.zone||S.zone===id?1:.45}"/>`).join('')}
+ ${trees.map(([x,y])=>`<g transform="translate(${x} ${y})" pointer-events="none"><ellipse cx="0" cy="6" rx="15" ry="4" fill="#000" opacity=".18"/><path d="M0 4C-16 2-14-14-6-20C-2-28 8-26 10-18C18-14 16 4 0 4Z" fill="#1f4d33"/><circle cx="-4" cy="-6" r="2.4" fill="#c8102e"/><circle cx="4" cy="-10" r="2.4" fill="#c8102e"/><circle cx="6" cy="-2" r="2.4" fill="#c8102e"/></g>`).join('')}
+ ${sel?`<rect x="0" y="${sel[1]}" width="800" height="${sel[2]-sel[1]}" fill="none" stroke="#c8102e" stroke-width="6" pointer-events="none"/>`:''}</g>
+ <path d="M300 46c40-14 80-10 104 4c-30 10-70 12-104-4z" fill="#fff" opacity=".8" pointer-events="none"/>
+ ${ZONES.map(z=>`<text x="${lab[z.id][0]}" y="${lab[z.id][1]}" text-anchor="middle" fill="#fff" font-size="20" stroke="#1d3326" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${z.name} · ${z.alt}</text>`).join('')}
+ </svg>`}
+
+/* ================= มุมมอง ================= */
+const opt=(set,v,on,title,body,tags,dis)=>`<button type="button" class="opt" data-act="${set}" data-v="${v}" aria-pressed="${on}"${dis?' disabled':''}><b>${title}</b>${body?`<small>${body}</small>`:''}${tags?`<span class="tags">${tags}</span>`:''}</button>`;
+const tg=(t,k)=>`<span class="tag ${k||''}">${t}</span>`;
+const KTAG={cap:'<span class="hid cap">ลงทุน</span>',dep:'<span class="hid">ค่าเสื่อม ไม่ใช่เงินสด</span>',hid:'<span class="hid">ต้นทุนแฝง</span>'};
+function planTable(pl){
+ const c=need(pl),cap=sum(pl.L.filter(l=>l.k==='cap'),l=>l.a),nc=sum(pl.L.filter(l=>l.k==='dep'||l.k==='hid'),l=>l.a);
+ return`<div class="sec"><h3>ต้นทุนขั้นนี้</h3><div class="figs">${pl.info.map(([k,v])=>`<div class="kpi">${k}<strong>${v}</strong></div>`).join('')}</div>
+ <div class="scroll" style="margin-top:14px"><table><thead><tr><th>รายการ</th><th class="n">บาท</th></tr></thead><tbody>
+ ${pl.L.map(l=>`<tr${l.k==='dep'||l.k==='hid'?' class="h"':''}><td>${l.l}${KTAG[l.k]||''}</td><td class="n">${fmt(l.a)}</td></tr>`).join('')}
+ <tr class="t"><td>เงินสดที่ต้องจ่าย${cap?` (รวมเงินลงทุน ${B(cap)})`:''}</td><td class="n">${B(c)}</td></tr><tr><td>ค่าเสื่อมและต้นทุนแฝง (ไม่ต้องจ่ายเงินสด)</td><td class="n">${B(nc)}</td></tr></tbody></table></div>
+ <p class="note">ดอกเบี้ยเงินกู้และค่าเสียโอกาสเงินทุนคิดเพิ่มตอนยืนยัน ตามยอดเงินที่จมอยู่และจำนวนวัน</p>
+ ${canPay(pl)?'':`<p class="warn">เงินสดรวมวงเงินกู้ไม่พอ ลองเปลี่ยนเป็นเช่าเครื่องหรือเลือกทางที่ถูกกว่า</p>`}</div>`}
+function lead(pic,title,text){return`<div class="lead">${pic}<div><h2>${title}</h2>${text}</div></div>`}
+function sellBox(){const u=unit(S.form);return`<div class="sell"><h3>ขาย${FORM[S.form]}ตอนนี้ไหม</h3>
+ <p>ราคารับซื้อวันนี้ <b>${B2(u)}/กก.</b> · ดัชนีตลาด ${S.market.toFixed(2)} · มี ${fmt(S.kg)} กก. มูลค่า ${B(S.kg*u)}</p>
+ <label for="pct" class="note">สัดส่วนที่ขาย ส่วนที่เหลือนำไปแปรรูปต่อ</label>
+ <input type="range" id="pct" min="0" max="100" step="5" value="${S.pct}">
+ <p id="sellTxt"></p><div class="row"><button class="go" type="button" data-act="sell" id="sellBtn"></button></div></div>`}
+function updSell(){const t=$('#sellTxt');if(!t)return;const k=S.kg*S.pct/100;
+ t.innerHTML=`ขาย <b>${S.pct}%</b> = ${fmt(k)} กก. ได้ <b>${B(k*unit(S.form))}</b> · เก็บไว้แปรรูปต่อ ${fmt(S.kg-k)} กก.`;
+ $('#sellBtn').textContent=S.pct===0?'ไม่ขาย แปรรูปต่อ':S.pct===100?'ขายทั้งหมดและปิดปี':`ขาย ${S.pct}% แล้วแปรรูปส่วนที่เหลือ`}
+const yLog=()=>S.log.filter(x=>x.y===S.year);
+const logList=a=>a.length?`<ul class="log">${a.map(x=>`<li class="${x.k}">${x.t}</li>`).join('')}</ul>`:'';
+const goBtn=(pl,label)=>`<div class="row"><button class="go" type="button" data-act="do" ${canPay(pl)?'':'disabled'}>${label}</button></div>`;
+const machines=pl=>pl.ms.map(id=>machineBox(id,pl.kgs?pl.kgs[id]:pl.kgM)).join('');
+
+const VIEW={
+ player(){return`<h2>เลือกประเภทผู้เล่น</h2><p class="note">ใช้รหัสฤดูกาลเดียวกันแล้วสภาพอากาศและราคาตลาดจะสุ่มเหมือนกัน เหมาะกับเล่นเทียบกันในห้องเรียน</p>
+  <div class="grid sec">${Object.entries(TYPES).map(([k,t])=>opt('type',k,S.type===k,t.tag,`${t.name} — ${t.desc}`,
+   tg(t.rai+' ไร่')+tg('ทุน '+B(t.cash))+tg('กู้ได้ '+B(t.credit))+tg('ครอบครัว '+t.family+' คน')+`<span class="tag">มี: ${Object.keys(t.owns).length?Object.entries(t.owns).map(([a,n])=>(M[a]||INFRA[a]).name+(M[a]&&n>1?' ×'+n:'')).join(', '):'ลานตากปูน'}</span>`)).join('')}</div>
+  <div class="row"><label for="seed">รหัสฤดูกาล</label><input type="text" id="seed" value="${esc(S.seed)}" inputmode="numeric" autocomplete="off">
+  <button class="go" type="button" data-act="next" ${S.type?'':'disabled'}>เลือกพื้นที่ปลูก</button></div>${history()}`},
+ zone(){return`<h2>เลือกพื้นที่ปลูกตามระดับความสูง</h2><p class="note">แตะแถบบนภูเขาหรือการ์ดด้านล่าง</p>
+  <div class="sec" style="border-radius:16px;overflow:hidden">${mountain()}</div>
+  <div class="grid sec">${ZONES.map(z=>opt('zone',z.id,S.zone===z.id,`${z.name} · ${z.alt}`,`${z.where}. ${z.note}`,
+   tg('ฝนช่วงตาก '+Math.round(z.rain*100)+'%')+tg('ขนส่ง ฿'+z.tr+'/กก.')+tg('ค่าที่ดิน ฿'+fmt(z.land)+'/ไร่'))).join('')}</div>
+  <div class="row"><button class="ghost" type="button" data-act="back">ย้อนกลับ</button><button class="go" type="button" data-act="next" ${S.zone?'':'disabled'}>เลือกสายพันธุ์</button></div>`},
+ bean(){return`<h2>เลือกสายพันธุ์กาแฟ</h2><p class="note">ทั้ง 4 สายพันธุ์ปลูกได้ในไทย ผลผลิตและคุณภาพจริงขึ้นกับพื้นที่ที่คุณเลือก ซึ่งจะรู้ได้ตอนเก็บเกี่ยว</p>
+  <div class="grid sec">${Object.entries(BEANS).map(([k,b])=>opt('bean',k,S.bean===k,b.name,`<i>${b.sci}</i><br>${b.desc}`,tg('ให้ผลแรกปีที่ '+(b.age.findIndex(x=>x>0)+1)+' หลังปลูก')+tg('ให้ผลเต็มที่ปีที่ '+b.age.length))).join('')}</div>
+  <div class="sec"><h3>เริ่มจาก</h3><div class="grid">${opt('start','old',S.start==='old','รับช่วงสวนเดิม','ต้นอายุ 6 ปี ให้ผลเต็มที่แล้ว สุขภาพต้นปานกลาง')}${opt('start','new',S.start==='new','ปลูกใหม่',`ลงทุนต้นกล้า ฿${fmt(PLANT)}/ไร่ ต้องดูแลหลายปีก่อนเก็บผลได้`)}</div></div>
+  <div class="sec"><h3>ระยะเวลาเกม</h3><div class="grid">${[3,5,7].map(n=>opt('years',n,S.years===n,n+' ปี')).join('')}</div></div>
+  <div class="row"><button class="ghost" type="button" data-act="back">ย้อนกลับ</button><button class="go" type="button" data-act="next" ${S.bean?'':'disabled'}>เริ่มปีที่ 1</button></div>`},
+ care(){const pl=PLAN.care(),yg=ageF()===0,o=S.o;
+  return lead(tree(),`ปีที่ ${S.year}: ดูแลแปลง`,`<p>ต้นอายุ ${S.age} ปี · สุขภาพ ${Math.round(S.health)}/100 · ${yg?`ยังไม่ให้ผล (ให้ผลแรกปีที่ ${firstYield()})`:'ให้ผล '+Math.round(ageF()*100)+'% ของเต็มที่'}</p><p>ต้นยังเล็กต้องดูแลเรื่องหญ้าและน้ำเป็นพิเศษ ต้นแก่หรือโทรมอาจต้องตัดต่อตอ</p>`)+
+  [['ปุ๋ย','fert',FERT,x=>tg('฿'+fmt(x.input*(yg?.6:1))+'/ไร่')+tg(x.lab+' แรง/ไร่')],['ตัดแต่งกิ่ง','prune',PRUNE,x=>tg(x.lab+' แรง/ไร่')+(x.y<1?tg('ผลผลิตปีนี้ ×'+x.y,'bad'):'')],
+   ['วัชพืช','weed',WEED,x=>tg('฿'+x.input+'/ไร่')+tg(x.lab+' แรง/ไร่')],['โรคและแมลง','pest',PEST,x=>tg('฿'+fmt(x.input)+'/ไร่')+(x.m?tg('ลดความเสียหาย '+x.m*100+'%','good'):'')]]
+  .map(([h,k,A,f])=>`<div class="sec"><h3>${h}</h3><div class="grid">${A.map((x,i)=>opt(k,i,o[k]===i,x.name,x.d,f(x))).join('')}</div></div>`).join('')+
+  `<div class="sec"><h3>ลงทุนโครงสร้างแปลง (ครั้งเดียว ใช้ได้หลายปี)</h3><div class="grid">
+   ${opt('irr',1,has('irr')||!!o.irr,INFRA.irr.name+(has('irr')?' · มีแล้ว':''),`฿${fmt(INFRA.irr.perRai)}/ไร่ ช่วยรับมือภัยแล้ง ใช้ได้ ${INFRA.irr.life} ปี`,'',has('irr'))}
+   ${opt('shade',1,has('shade')||!!o.shade,INFRA.shade.name+(has('shade')?' · มีแล้ว':''),`฿${fmt(INFRA.shade.perRai)}/ไร่ + 2 แรง/ไร่ เริ่มช่วยจากปีถัดไป: กันแล้ง กันน้ำค้างแข็ง รสชาติดีขึ้น`,'',has('shade'))}</div></div>`+
+  planTable(pl)+goBtn(pl,'ยืนยันแผนดูแลปีนี้')},
+ harvest(){
+  if(S.phase==='sell')return lead(tray('cherry'),`เก็บเกี่ยวได้ ${fmt(S.kg)} กก.`,`<p>คุณภาพคาดการณ์ ${f1(qEff())} คะแนน ตำหนิ ${f1(S.def)}%</p>`)+sellBox();
+  const ev=`<div class="sec"><h3>เหตุการณ์ปีนี้</h3>${logList(yLog())}</div>`;
+  if(ageF()===0)return lead(tree(),`ปีที่ ${S.year}: ต้นยังไม่ให้ผล`,`<p>ต้นอายุ ${S.age} ปี สุขภาพ ${Math.round(S.health)}/100 จะเริ่มให้ผลปีที่ ${firstYield()}</p>`)+ev+`<div class="row"><button class="go" type="button" data-act="endyear">ปิดบัญชีปีนี้</button></div>`;
+  const pl=PLAN.harvest();
+  return lead(tree(),`ปีที่ ${S.year}: เก็บเกี่ยว`,`<p>สุขภาพต้น ${Math.round(S.health)}/100 · ผลผลิตจากเหตุการณ์ ×${S.yMul.toFixed(2)}</p>`)+ev+
+  `<div class="sec"><h3>วิธีเก็บเกี่ยว</h3><div class="grid">${HARV.map((h,i)=>opt('harv',i,S.o.harv===i,h.name,h.d,tg(h.rate+' กก./แรง')+tg('ตำหนิ +'+h.def+'%'))).join('')}</div></div>`+planTable(pl)+goBtn(pl,'เก็บเกี่ยว')},
+ process(){const pl=PLAN.process();return lead(tray('wet',PROC[S.o.proc].id),'เลือกวิธีโปรเสส',`<p>ผลสด ${fmt(S.kg)} กก. ต้องแปรรูปภายใน 24 ชม. หลังเก็บ ระหว่างโปรเสสและตากยังขายไม่ได้</p>`)+
+  `<div class="sec"><div class="grid">${PROC.map((p,i)=>opt('proc',i,S.o.proc===i,p.name,p.d,tg('คุณภาพ +'+f1(p.q*Bn().pm))+tg('ตากนาน ×'+p.dm))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'เริ่มโปรเสส')},
+ dry(){if(S.phase==='sell')return lead(tray(S.form),`ได้${FORM[S.form]} ${fmt(S.kg)} กก.`,`<p>ความชื้นเหลือราว 11% คุณภาพคาดการณ์ ${f1(qEff())} คะแนน ตำหนิ ${f1(S.def)}%</p>${logList(yLog().slice(-1))}`)+sellBox();
+  const pl=PLAN.dry();return lead(tray('wet',S.proc),'เลือกวิธีตาก',`<p>${FORM.wet} ${fmt(S.kg)} กก. (${PROC.find(p=>p.id===S.proc).name})</p>`)+
+  `<div class="sec"><div class="grid">${DRY.map((d,i)=>opt('dry',i,S.o.dry===i,d.name,d.d,tg('รับฝน '+Math.round(d.exp*100)+'%')+(d.id!=='patio'&&has(d.id)?tg('มี '+S.owned[d.id].n+' ชุด','good'):''))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'เริ่มตาก')},
+ mill(){if(S.phase==='sell')return lead(tray('green'),`ได้สารกาแฟ ${fmt(S.kg)} กก.`,`<p>คะแนนคัพ ${f1(qEff())} · ตำหนิ ${f1(S.def)}% ${qEff()>=80?tg('เกรดพิเศษ (Specialty)','good'):''}</p>${logList(yLog().slice(-1))}`)+sellBox();
+  const pl=PLAN.mill();return lead(tray(S.form),'สีและคัดเกรด',`<p>${FORM[S.form]} ${fmt(S.kg)} กก. เมล็ดตำหนิตอนนี้ ${f1(S.def)}%</p>`)+
+  `<div class="sec"><div class="grid">${SORT.map((s,i)=>opt('sort',i,S.o.sort===i,s.name,s.d,tg('คัดออก '+s.rem*100+'%'))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'สีและคัดเกรด')},
+ roast(){const pl=PLAN.roast(),q=qEff();return lead(tray('roasted'),'คั่วและขาย',`<p>สารกาแฟ ${fmt(S.kg)} กก. คะแนน ${f1(q)} ตลาดกาแฟคั่วรับเต็มราคาได้ ${fmt(WHOLE_CAP)} กก.</p>`)+
+  `<div class="sec"><h3>ระดับการคั่ว</h3><div class="grid">${ROAST.map((r,i)=>opt('roast',i,S.o.roast===i,r.name,r.d,tg('น้ำหนักหาย '+r.loss*100+'%')+tg('ราคา ×'+r.fit(q),r.fit(q)>1?'good':r.fit(q)<.95?'bad':''))).join('')}</div></div>
+  <div class="sec"><h3>ช่องทางขาย</h3><div class="grid">${opt('ch','whole',S.o.ch==='whole','ขายส่งร้านกาแฟ','ถุง 1 กก. ขายได้ทุกปริมาณ')}${opt('ch','retail',S.o.ch==='retail','ขายปลีกแบรนด์ตัวเอง',`ราคา ×1.75 แต่ขายได้ไม่เกิน ${fmt(T().retail)} กก. ส่วนเกินขายส่ง เสียค่าการตลาด 20%`)}</div></div>`+
+  machines(pl)+planTable(pl)+goBtn(pl,'คั่วและขายทั้งหมด')},
+ yearEnd(){const f=fin(S.year),sn=S.snaps.filter(s=>s.y===S.year),mx=Math.max(1,...sn.map(s=>Math.abs(s.e)));const last=S.year>=S.years;
+  return`<h2>สรุปปีที่ ${S.year}: ${f.econ>=0?'คุ้มทุนเต็มรูปแบบ':f.cf>=0?'เงินสดเป็นบวก แต่ยังขาดทุนเมื่อคิดค่าเสื่อมและต้นทุนแฝง':'ปีนี้เงินสดติดลบ'}</h2>
+  ${yearFigs(f)}
+  ${sn.length>1?`<div class="sec"><h3>ถ้าขายทั้งหมด ณ แต่ละจุดในปีนี้ จะได้กำไรทางเศรษฐศาสตร์เท่าไร</h3>${bars(sn.map(s=>({l:s.l,v:s.e,half:1,c:s.me?'var(--ink)':undefined})),mx,B)}</div>`:''}
+  <div class="sec"><h3>เหตุการณ์ปีนี้</h3>${logList(yLog())}</div>
+  ${catBars(S.year)}
+  <div class="row"><button class="go" type="button" data-act="nextyear">${last?'ดูสรุปทั้งเกม':'เริ่มปีที่ '+(S.year+1)}</button></div>`},
+ final(){return final()}
+};
+function yearFigs(f){return`<div class="figs">
+  <div class="kpi">รายได้<strong>${B(f.rev)}</strong></div><div class="kpi">ค่าใช้จ่ายเงินสด<strong>${B(f.op)}</strong></div>
+  <div class="kpi">เงินลงทุน<strong>${B(f.cap)}</strong></div><div class="kpi ${f.cf<0?'neg':'pos'}">กระแสเงินสดสุทธิ<strong>${B(f.cf)}</strong></div>
+  <div class="kpi">ค่าเสื่อม<strong>${B(f.dep)}</strong></div><div class="kpi ${f.acc<0?'neg':'pos'}">กำไรทางบัญชี<strong>${B(f.acc)}</strong></div>
+  <div class="kpi">ต้นทุนแฝง<strong>${B(f.hid)}</strong></div><div class="kpi ${f.econ<0?'neg':'pos'}">กำไรทางเศรษฐศาสตร์<strong>${B(f.econ)}</strong></div></div>`}
+function bars(rows,max,fv){return`<div class="bars">${rows.map(r=>{const w=Math.abs(r.v)/max*100,neg=r.v<0;
+ return`<div class="bar"><span>${r.l}</span><div class="tr"><div class="f" style="${neg?'right:50%':'left:'+(r.half?'50%':'0')};width:${r.half?w/2:w}%;background:${r.c||(neg?'var(--cherry)':'var(--leaf)')}"></div><span class="v" style="${r.half?(neg?'left:6px':'right:6px'):'left:6px'}">${fv(r.v)}</span></div></div>`}).join('')}</div>`}
+function catBars(y){const c={};L_(y).forEach(l=>c[l.c]=(c[l.c]||0)+l.a);const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rows.map(r=>r[1]));
+ const soft=k=>L_(y).some(l=>l.c===k&&(l.k==='hid'||l.k==='dep'));
+ return`<div class="sec"><h3>ต้นทุนตามหมวด${y?'':' ทุกปี'}</h3>${bars(rows.map(([k,v])=>({l:k,v,c:soft(k)?'var(--mut)':k.startsWith('ลงทุน')?'var(--cherry)':'var(--roast)'})),mx,B)}
+ <p class="note">น้ำตาลเข้ม = ค่าใช้จ่ายเงินสด · แดง = เงินลงทุน · เทา = ค่าเสื่อมและต้นทุนแฝง</p></div>`}
+function final(){const f=fin(),nw=netWorth(),d=nw-S.nw0,t=T();
+ let cum=0,pay=null;S.ylog.forEach(r=>{cum+=r.cf;if(pay==null&&cum>=0&&r.y>0)pay=r.y});
+ const mx=Math.max(1,...S.ylog.map(r=>Math.abs(r.econ)));
+ return`<h2>${d>=0?`ความมั่งคั่งเพิ่มขึ้น ${B(d)} ใน ${S.years} ปี`:`ความมั่งคั่งลดลง ${B(-d)} ใน ${S.years} ปี`}</h2>
+ <p class="note">${t.tag} · ${t.rai} ไร่ · ${Z().name} ${Z().alt} · ${Bn().name} · ${S.start==='new'?'ปลูกใหม่':'สวนเดิม'} · รหัส ${esc(S.seed)}</p>
+ <div class="figs">
+  <div class="kpi">ความมั่งคั่งตอนเริ่ม<strong>${B(S.nw0)}</strong></div><div class="kpi ${d<0?'neg':'pos'}">ความมั่งคั่งตอนจบ<strong>${B(nw)}</strong></div>
+  <div class="kpi">เงินสดคงเหลือ<strong>${B(S.cash)}</strong></div><div class="kpi">มูลค่าซากเครื่องจักรและโครงสร้าง<strong>${B(machBook())}</strong></div>
+  <div class="kpi">มูลค่าต้นกาแฟคงเหลือ<strong>${B(S.treeBook)}</strong></div><div class="kpi ${f.cf<0?'neg':'pos'}">กระแสเงินสดรวม<strong>${B(f.cf)}</strong></div>
+  <div class="kpi ${f.econ<0?'neg':'pos'}">กำไรทางเศรษฐศาสตร์รวม<strong>${B(f.econ)}</strong></div><div class="kpi">คืนทุนเงินสด<strong>${pay?'ปีที่ '+pay:'ยังไม่คืนทุน'}</strong></div></div>
+ <div class="sec"><h3>กำไรทางเศรษฐศาสตร์รายปี</h3>${bars(S.ylog.map(r=>({l:`ปีที่ ${r.y} · ต้น ${r.age} ปี`,v:r.econ,half:1})),mx,B)}</div>
+ <div class="sec"><h3>รายปี</h3><div class="scroll"><table><thead><tr><th>ปี</th><th class="n">สุขภาพต้น</th><th class="n">ผลสด กก.</th><th class="n">คะแนน</th><th class="n">รายได้</th><th class="n">ลงทุน</th><th class="n">เงินสดสุทธิ</th><th class="n">กำไรเศรษฐศาสตร์</th></tr></thead><tbody>
+ ${S.ylog.map(r=>`<tr><td>${r.y}</td><td class="n">${Math.round(r.h)}</td><td class="n">${fmt(r.kg)}</td><td class="n">${r.q?f1(r.q):'-'}</td><td class="n">${fmt(r.rev)}</td><td class="n">${fmt(r.cap)}</td><td class="n">${fmt(r.cf)}</td><td class="n">${fmt(r.econ)}</td></tr>`).join('')}</tbody></table></div></div>
+ ${catBars()}
+ <div class="sec"><h3>เครื่องจักรและโครงสร้างที่มีตอนจบ</h3><div class="scroll"><table><tbody>${Object.entries(S.owned).map(([id,v])=>`<tr><td>${(M[id]||INFRA[id]).name}${M[id]?' × '+v.n:''}</td><td class="n">มูลค่าซาก ${B(v.book)}</td></tr>`).join('')||'<tr><td>ไม่มี</td></tr>'}</tbody></table></div></div>
+ <div class="row"><button class="go" type="button" data-act="replay">เล่นรหัสเดิมด้วยทางเลือกใหม่</button><button class="ghost" type="button" data-act="new">เริ่มเกมใหม่</button></div>
+ <details><summary>บัญชีทุกรายการ (${S.ledger.length})</summary><div class="scroll"><table><thead><tr><th>ปี</th><th>ขั้น</th><th>รายการ</th><th class="n">บาท</th></tr></thead><tbody>
+ ${S.ledger.map(l=>`<tr${l.k==='dep'||l.k==='hid'?' class="h"':''}><td>${l.y}</td><td>${STAGE_NAME[l.s]||l.s}</td><td>${l.l}${KTAG[l.k]||''}</td><td class="n">${fmt(l.a)}</td></tr>`).join('')}
+ ${S.sales.map(s=>`<tr><td>${s.y}</td><td>รายได้</td><td>${s.l}</td><td class="n">+${fmt(s.a)}</td></tr>`).join('')}</tbody></table></div></details>
+ ${history()}`}
+function history(){let h=[];try{h=JSON.parse(localStorage.getItem('thai-coffee-runs-v2')||'[]')}catch(e){}
+ if(!h.length)return'';
+ return`<div class="sec"><h3>ผลการเล่นที่ผ่านมาในเครื่องนี้</h3><div class="scroll"><table><thead><tr><th>รหัส</th><th>ผู้เล่น / พื้นที่ / พันธุ์</th><th class="n">ปี</th><th class="n">ความมั่งคั่งเพิ่ม</th><th class="n">กำไรเศรษฐศาสตร์</th></tr></thead><tbody>
+ ${h.map(r=>`<tr><td>${esc(r.seed)}</td><td>${esc(TYPES[r.type]?.tag||'')} / ${esc(ZONES.find(z=>z.id===r.zone)?.name||'')} / ${esc(BEANS[r.bean]?.name||'')} / ${r.start==='new'?'ปลูกใหม่':'สวนเดิม'}</td><td class="n">${+r.years||''}</td><td class="n">${B(+r.nw||0)}</td><td class="n">${B(+r.e||0)}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+function side(){
+ if(!S.type)return`<div class="box"><h3>บัญชีฟาร์ม</h3><p class="note">เลือกประเภทผู้เล่นเพื่อดูเงินทุน แปลงปลูก และเครื่องมือที่มี</p></div>`;
+ const t=T(),loan=Math.max(0,-S.cash),inGame=!['player','zone','bean'].includes(S.stage);
+ if(!inGame)return`<div class="box"><h3>${t.tag}</h3><p class="note">${t.name}</p><div class="big" style="margin-top:10px">${B(t.cash)}</div><p class="note">เงินทุนเริ่มต้น · ${t.rai} ไร่ · กู้ได้ ${B(t.credit)}</p></div>`;
+ const hc=S.health>65?'var(--leaf)':S.health>40?'#d9a441':'var(--cherry)';
+ return`<div class="box"><h3>${t.tag} · ปีที่ ${S.year}/${S.years}</h3><p class="note">${t.rai} ไร่ · ${Z().name} · ${Bn().name}</p>
+ <div class="big" style="margin-top:10px">${B(Math.max(0,S.cash))}</div><p class="note">เงินสด${loan?` · ใช้เงินกู้ <b class="warn">${B(loan)}</b>`:''} · วงเงินกู้เหลือ ${B(Math.max(0,t.credit-loan))}</p>
+ <hr><dl><dt>อายุต้นกาแฟ</dt><dd>${S.age} ปี</dd><dt>สุขภาพต้น</dt><dd>${Math.round(S.health)}/100</dd></dl><div class="hb"><i style="width:${S.health}%;background:${hc}"></i></div>
+ <dl>${S.form&&S.kg>0?`<dt>สต็อก</dt><dd>${FORM[S.form]}</dd><dt>น้ำหนัก</dt><dd>${fmt(S.kg)} กก.</dd><dt>คะแนนคัพคาดการณ์</dt><dd>${f1(qEff())}</dd><dt>เมล็ดตำหนิ</dt><dd>${f1(S.def)}%</dd>`:''}
+ <dt>ดัชนีราคาตลาด</dt><dd>${S.market.toFixed(2)}</dd><dt>ค่าแรงปีนี้</dt><dd>${B(wage())}/วัน</dd>
+ <dt>รายได้ปีนี้</dt><dd>${B(fin(S.year).rev)}</dd><dt>เงินสดจ่ายปีนี้</dt><dd>${B(fin(S.year).op+fin(S.year).cap)}</dd>
+ ${S.kg>0&&unit(S.form)?`<dt>มูลค่าสต็อกวันนี้</dt><dd>${B(S.kg*unit(S.form))}</dd>`:''}
+ <dt>ความมั่งคั่งสุทธิ</dt><dd>${B(netWorth())}</dd></dl>
+ <hr><p class="note">เครื่องจักรที่มี: ${Object.entries(S.owned).map(([id,v])=>(M[id]||INFRA[id]).name+(M[id]&&v.n>1?' ×'+v.n:'')).join(', ')||'ลานตากปูนอย่างเดียว'}</p></div>`}
+
+function steps(){
+ const inYear=!['player','zone','bean'].includes(S.stage);
+ $('#yr').textContent=inYear?(S.stage==='final'?`สรุปทั้งเกม ${S.years} ปี`:`ปีที่ ${S.year} จาก ${S.years}`):'';
+ const list=inYear?YEAR:SETUP,i=list.findIndex(s=>s[0]===S.stage);
+ $('#steps').innerHTML=list.map(([k,n],j)=>`<span class="${S.stage==='final'||j<i?'ok':j===i?'on':''}"${j===i?' aria-current="step"':''}>${n}</span>`).join('')}
+function render(){steps();$('#main').innerHTML=VIEW[S.stage]();$('#side').innerHTML=side();updSell()}
+
+function assumptions(){
+ const r=a=>`<tr>${a.map((x,i)=>`<td${i?' class="n"':''}>${x}</td>`).join('')}</tr>`;
+ $('#assumeBody').innerHTML=`<p class="note">ตัวเลขทั้งหมดเป็นค่าประมาณเพื่อการเรียนรู้ อ้างอิงช่วงราคาและผลผลิตในไทยราวปี 2567–2568 โดยประมาณ ไม่ใช่ราคาตลาดจริงวันนี้</p>
+ <div class="scroll"><table><thead><tr><th>เครื่องจักร</th><th class="n">ราคาซื้อ</th><th class="n">ค่าเช่า/วัน</th><th class="n">กำลัง กก./วัน</th><th class="n">อายุใช้งาน</th></tr></thead><tbody>
+ ${Object.values(M).map(m=>r([m.name,fmt(m.price),fmt(m.rent),fmt(m.cap),m.life+' ปี'])).join('')}</tbody></table></div>
+ <ul>
+ <li>ซื้อเครื่องต้องมีจำนวนพอทำงานเสร็จใน 30 วัน (โรงตาก 45 วัน) ค่าเสื่อมแบบเส้นตรง ซ่อมบำรุง 3% ของราคาต่อปี มูลค่าซากคิดเป็นความมั่งคั่งตอนจบ เช่าคิดตามวัน-เครื่องบวกค่าขนย้าย ฿${fmt(RENT_FIX)}</li>
+ <li>อายุเริ่มให้ผล: อาราบิก้าปีที่ 3 เต็มที่ปีที่ 5 · โรบัสต้าปีที่ 2 เต็มที่ปีที่ 4 · ลิเบอริก้าปีที่ 4 เต็มที่ปีที่ 6 · เอ็กเซลซ่าปีที่ 3 เต็มที่ปีที่ 5</li>
+ <li>สุขภาพต้น 0–100 ลดเองปีละ 3 แต้ม ผลผลิตคูณ (0.6 + สุขภาพ ÷ 250) คะแนนคัพเปลี่ยน (สุขภาพ − 70) ÷ 15</li>
+ <li>เหตุการณ์สุ่มทุกปี: ภัยแล้ง น้ำค้างแข็ง (ที่สูง) ราสนิม (อาราบิก้า) มอดเจาะผล พายุ แรงงานขาดแคลน ราคาโลกขึ้นลง ปีฝนดี ระบบน้ำ ไม้บังร่ม และการป้องกันโรคช่วยลดความเสียหาย</li>
+ <li>ราคาสารกาแฟเพิ่ม 4–6% ต่อคะแนนคัพ และอีก 6% ต่อคะแนนเมื่อเกิน 85 (คะแนนสุทธิ = คะแนนคัพ − 0.3 × %ตำหนิ) ผู้รับซื้อจ่ายผลสด 60% และกาแฟกะลา/ผลแห้ง 78% ของมูลค่าสารกาแฟเทียบเท่า กาแฟคั่วขายส่ง = ราคาสาร ÷ (1 − น้ำหนักหาย) × 1.85</li>
+ <li>ค่าแรงจ้าง ฿${WAGE}/วัน ขึ้นปีละ 3% แรงงานครอบครัวคิดค่าเสียโอกาส ฿${FAMWAGE}/วัน ใช้แรงครอบครัวก่อนแล้วจึงจ้าง</li>
+ <li>กำไรทางบัญชี = รายได้ − ค่าใช้จ่ายเงินสด − ค่าเสื่อม · กำไรทางเศรษฐศาสตร์ หักต้นทุนแฝงเพิ่ม (แรงงานครอบครัว ค่าเสียโอกาสที่ดิน ค่าเสียโอกาสเงินทุน ${OPP*100}%/ปี) · ความมั่งคั่ง = เงินสด + มูลค่าซากเครื่องจักร + มูลค่าต้นกาแฟ</li>
+ </ul>`}
+
+/* ================= เหตุการณ์ UI ================= */
+function act(a,v){
+ if(a==='type'){S.type=v}
+ else if(a==='zone')S.zone=v;
+ else if(a==='bean')S.bean=v;
+ else if(a==='start')S.start=v;
+ else if(a==='years')S.years=+v;
+ else if(['fert','prune','weed','pest','harv','proc','dry','sort','roast'].includes(a))S.o[a]=+v;
+ else if(a==='irr'||a==='shade'){if(!has(a))S.o[a]=S.o[a]?0:1}
+ else if(a==='ch')S.o.ch=v;
+ else if(a==='m'){const [id,md]=v.split(':');S.o.m[id]=md}
+ else if(a==='next'){if(S.stage==='player'){S.seed=($('#seed')?.value||'').trim()||S.seed}
+  if(S.stage==='bean'){initGame()}else S.stage={player:'zone',zone:'bean'}[S.stage]}
+ else if(a==='back')S.stage={zone:'player',bean:'zone'}[S.stage];
+ else if(a==='do')DO[S.stage]();
+ else if(a==='sell')sell();
+ else if(a==='endyear')endYear();
+ else if(a==='nextyear')nextYear();
+ else if(a==='replay'){const k={type:S.type,zone:S.zone,bean:S.bean,seed:S.seed,start:S.start,years:S.years};S=fresh(k.seed);Object.assign(S,k);initGame()}
+ else if(a==='new')S=fresh();
+ else return;
+ render();
+ if(['next','back','do','sell','replay','new','endyear','nextyear'].includes(a))$('#main').scrollIntoView({block:'start'});
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el.dataset.act,el.dataset.v)});
+document.addEventListener('input',e=>{if(e.target.id==='pct'){S.pct=+e.target.value;updSell()}if(e.target.id==='seed')S.seed=e.target.value});
+$('#restart').addEventListener('click',()=>{S=fresh();render()});
+
+function start(d){S=d&&d.stage&&d.ylog?d:fresh();assumptions();render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
