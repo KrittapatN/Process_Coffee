@@ -41,7 +41,7 @@ header p{color:#d9c6b6;max-width:62ch}
 .opt:hover{border-color:var(--mut)}
 .opt[aria-pressed=true]{border-color:var(--cherry);background:var(--sel)}
 .opt[disabled]{opacity:.45;cursor:not-allowed}
-.opt .pic{display:block;margin:-4px -6px 10px}.opt .pic svg,.mpic svg{display:block;width:100%;height:auto;border-radius:10px}.mrow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}.mpic{max-width:220px}}.opt b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;display:block}
+.opt .pic{display:block;margin:-4px -6px 10px}.opt .pic svg,.mpic svg{display:block;width:100%;height:auto;border-radius:10px}.mrow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}.mpic{max-width:220px}}.ev{background:var(--card);border-radius:14px;padding:10px;border:2px solid var(--line)}.ev.bad{border-color:var(--cherry)}.ev.good{border-color:var(--leaf)}.ev svg{display:block;width:100%;height:auto;border-radius:10px}.ev p{margin:10px 4px 2px;font-size:16px}.opt b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;display:block}
 .opt small{display:block;color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink)}
@@ -224,7 +224,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S;
 const T=()=>TYPES[S.type],Z=()=>ZONES.find(z=>z.id===S.zone),Bn=()=>BEANS[S.bean];
-function rng(){let t=S.r+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+function rng(){let t=S.r=(S.r+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function seedNum(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function fresh(seed){return{seed:seed||String(1000+Math.floor(Math.random()*9000)),r:0,stage:'player',phase:'choose',type:null,zone:null,bean:null,start:'old',years:5,
  year:1,age:0,health:75,owned:{},treeBook:0,treeRate:0,nw0:0,cash:0,market:1,wageM:1,days:0,yMul:1,evDef:0,evQ:0,careQ:0,pMul:1,
@@ -250,7 +250,7 @@ function laborLines(pd,cap,what){const fam=Math.min(pd,cap),hired=pd-fam,L=[];
  return L}
 const famCap=days=>T().family*days*.8;
 function moveMarket(v){S.market=clamp(S.market*(1+(rng()-.5)*(v||.08)),.75,1.3)}
-function say(t,k){S.log.push({y:S.year,t,k:k||''})}
+function say(t,k,e){S.log.push({y:S.year,t,k:k||'',e:e||''})}
 
 /* ================= เครื่องจักร: ซื้อหรือเช่า ================= */
 function mInfo(id,kg){const m=M[id],own=S.owned[id]?.n||0,capU=m.cap*m.W,excess=Math.max(0,kg-own*capU),units=Math.ceil(excess/capU-1e-9);
@@ -350,18 +350,18 @@ function events(){
  let any=false;S.yMul=1;S.evDef=0;S.evQ=0;
  const hit=(p)=>rng()<p;
  if(hit(z.drought)){any=true;const m=irr?.2:sh?.5:1;S.yMul*=1-.25*m;S.health-=10*m;
-  say(`ภัยแล้ง ฝนทิ้งช่วงนาน${irr?' ระบบน้ำหยดช่วยไว้ได้มาก':sh?' ไม้บังร่มช่วยลดความเสียหายครึ่งหนึ่ง':''} ผลผลิตลด ${Math.round(25*m)}%`,'bad');
-  if(yg&&!irr&&o.weed===0){const c=t.rai*.15*PLANT;push('event',{l:'ปลูกซ่อมต้นกล้าที่ตาย 15%',c:'ลงทุนปลูกใหม่',a:c,k:'op'});S.health-=10;say(`ต้นกล้าตาย 15% จากแล้งและหญ้าแย่งน้ำ ต้องปลูกซ่อม ${B(c)}`,'bad')}}
- if(z.frost&&hit(z.frost)){any=true;const m=sh?.35:1;S.yMul*=1-.3*m;S.health-=15*m;say(`น้ำค้างแข็งลงยอดดอย ใบไหม้${sh?' ไม้บังร่มช่วยกันไว้ได้':''} ผลผลิตลด ${Math.round(30*m)}%`,'bad')}
+  say(`ภัยแล้ง ฝนทิ้งช่วงนาน${irr?' ระบบน้ำหยดช่วยไว้ได้มาก':sh?' ไม้บังร่มช่วยลดความเสียหายครึ่งหนึ่ง':''} ผลผลิตลด ${Math.round(25*m)}%`,'bad','drought');
+  if(yg&&!irr&&o.weed===0){const c=t.rai*.15*PLANT;push('event',{l:'ปลูกซ่อมต้นกล้าที่ตาย 15%',c:'ลงทุนปลูกใหม่',a:c,k:'op'});S.health-=10;say(`ต้นกล้าตาย 15% จากแล้งและหญ้าแย่งน้ำ ต้องปลูกซ่อม ${B(c)}`,'bad','seedling')}}
+ if(z.frost&&hit(z.frost)){any=true;const m=sh?.35:1;S.yMul*=1-.3*m;S.health-=15*m;say(`น้ำค้างแข็งลงยอดดอย ใบไหม้${sh?' ไม้บังร่มช่วยกันไว้ได้':''} ผลผลิตลด ${Math.round(30*m)}%`,'bad','frost')}
  if(b.rust&&hit(z.z==='low'||z.z==='mid'?.3:.18)){any=true;let m=1-X.m;if(S.health>75)m*=.5;S.yMul*=1-.2*m;S.health-=12*m;
-  say(`โรคราสนิมระบาด${X.m?` (${X.name}ช่วยลดความเสียหาย)`:''}${S.health>75?' ต้นแข็งแรงจึงเสียหายน้อยลง':''} ผลผลิตลด ${Math.round(20*m)}%`,'bad')}
- if(!yg&&hit(z.z==='low'?.3:.2)){any=true;const m=1-X.m;S.evDef+=8*m;S.yMul*=1-.1*m;say(`มอดเจาะผลกาแฟระบาด${X.m?` (${X.name}ช่วยไว้)`:''} ตำหนิเพิ่ม ${f1(8*m)}%`,'bad')}
- if(hit(.08)){any=true;const c=t.rai*500;push('event',{l:'ซ่อมแซมแปลงหลังพายุ',c:'ซ่อมบำรุง',a:c,k:'op'});S.health-=12;S.yMul*=.92;say(`พายุฝนและดินสไลด์ กิ่งหัก ต้องซ่อมแปลง ${B(c)}`,'bad')}
- if(hit(.15)){any=true;S.wageM*=1.25;say(`แรงงานขาดแคลน ค่าจ้างปีนี้ขึ้นเป็น ${B(wage())}/วัน`,'bad')}
- if(hit(.12)){any=true;S.market=clamp(S.market*1.15,.75,1.3);say('ราคากาแฟโลกพุ่ง ราคารับซื้อในประเทศขึ้นตาม','good')}
- else if(hit(.1)){any=true;S.market=clamp(S.market*.87,.75,1.3);say('ราคากาแฟโลกร่วง ผู้รับซื้อกดราคา','bad')}
- if(S.yMul>=1&&hit(.15)){any=true;S.yMul*=1.1;S.evQ+=.5;say('ฝนดี อากาศเหมาะ ติดดอกติดผลดก','good')}
- if(!any)say('ปีนี้ไม่มีเหตุการณ์ใหญ่');
+  say(`โรคราสนิมระบาด${X.m?` (${X.name} ช่วยลดความเสียหาย)`:''}${S.health>75?' ต้นแข็งแรงจึงเสียหายน้อยลง':''} ผลผลิตลด ${Math.round(20*m)}%`,'bad','rust')}
+ if(!yg&&hit(z.z==='low'?.3:.2)){any=true;const m=1-X.m;S.evDef+=8*m;S.yMul*=1-.1*m;say(`มอดเจาะผลกาแฟระบาด${X.m?` (${X.name} ช่วยไว้)`:''} ตำหนิเพิ่ม ${f1(8*m)}%`,'bad','cbb')}
+ if(hit(.08)){any=true;const c=t.rai*500;push('event',{l:'ซ่อมแซมแปลงหลังพายุ',c:'ซ่อมบำรุง',a:c,k:'op'});S.health-=12;S.yMul*=.92;say(`พายุฝนและดินสไลด์ กิ่งหัก ต้องซ่อมแปลง ${B(c)}`,'bad','storm')}
+ if(hit(.15)){any=true;S.wageM*=1.25;say(`แรงงานขาดแคลน ค่าจ้างปีนี้ขึ้นเป็น ${B(wage())}/วัน`,'bad','labor')}
+ if(hit(.12)){any=true;S.market=clamp(S.market*1.15,.75,1.3);say('ราคากาแฟโลกพุ่ง ราคารับซื้อในประเทศขึ้นตาม','good','boom')}
+ else if(hit(.1)){any=true;S.market=clamp(S.market*.87,.75,1.3);say('ราคากาแฟโลกร่วง ผู้รับซื้อกดราคา','bad','crash')}
+ if(S.yMul>=1&&hit(.15)){any=true;S.yMul*=1.1;S.evQ+=.5;say('ฝนดี อากาศเหมาะ ติดดอกติดผลดก','good','goodrain')}
+ if(!any)say('ปีนี้ไม่มีเหตุการณ์ใหญ่ อากาศปกติทั้งปี','','calm');
  S.health=clamp(S.health,0,100)}
 
 /* ================= ทำขั้นตอน ================= */
@@ -377,13 +377,13 @@ const DO={
   S.q=b.q+b.fit[z.z][1]+S.careQ+(S.health-70)/15+h.q+S.evQ;S.def=3+h.def+S.evDef;
   S.kg=kg;S.cherry=kg;S.form='cherry';moveMarket(.06);snap('ขายผลเชอร์รี่สด');S.phase='sell';S.pct=0},
  process(){const pl=PLAN.process(),p=PROC[S.o.proc],b=Bn();book('process',pl);S.proc=p.id;
-  if(p.tank){if(rng()<T().fail){S.q-=3;S.def+=3;say('ถังหมักควบคุมอุณหภูมิไม่อยู่ เกิดกลิ่นหมักเกิน คุณภาพลดลง','bad')}else{S.q+=p.q*b.pm;say('หมักไร้อากาศสำเร็จ ได้กลิ่นผลไม้ซับซ้อน','good')}}
+  if(p.tank){if(rng()<T().fail){S.q-=3;S.def+=3;say('ถังหมักควบคุมอุณหภูมิไม่อยู่ เกิดกลิ่นหมักเกิน คุณภาพลดลง','bad','fermbad')}else{S.q+=p.q*b.pm;say('หมักไร้อากาศสำเร็จ ได้กลิ่นผลไม้ซับซ้อน','good','fermok')}}
   else S.q+=p.q*b.pm;
   S.form='wet';S.stage='dry';S.phase='choose'},
  dry(){const pl=PLAN.dry(),d=DRY[S.o.dry],p=PROC.find(x=>x.id===S.proc),b=Bn();book('dry',pl);
   S.q+=d.q;let loss=0;
-  if(rng()<pl.rp){const dm=d.exp*p.risk;if(dm>0){S.q-=2.5*dm;S.def+=6*dm;loss=.04*dm;say(`ฝนตกระหว่างตาก เมล็ดชื้นขึ้นรา น้ำหนักหาย ${f1(loss*100)}%`,'bad')}else say('ฝนตกระหว่างตาก แต่เครื่องอบไม่ได้รับผลกระทบ','good')}
-  else say('ฟ้าเปิดตลอดช่วงตาก เมล็ดแห้งสวย','good');
+  if(rng()<pl.rp){const dm=d.exp*p.risk;if(dm>0){S.q-=2.5*dm;S.def+=6*dm;loss=.04*dm;say(`ฝนตกระหว่างตาก เมล็ดชื้นขึ้นรา น้ำหนักหาย ${f1(loss*100)}%`,'bad','rain')}else say('ฝนตกระหว่างตาก แต่เครื่องอบไม่ได้รับผลกระทบ','good','rainsafe')}
+  else say('ฟ้าเปิดตลอดช่วงตาก เมล็ดแห้งสวย','good','sun');
   S.kg=S.kg*b.ratio*(p.out==='dried'?2:1.25)*(1-loss);S.form=p.out;moveMarket(.06);snap('ขาย'+FORM[S.form]);S.phase='sell';S.pct=0},
  mill(){const pl=PLAN.mill(),s=SORT[S.o.sort],b=Bn();book('mill',pl);
   if(pl.rm>0){const a=pl.rm*b.price*.22*S.market;S.sales.push({y:S.year,s:'mill',l:`ขายเมล็ดตกเกรด ${fmt(pl.rm)} กก.`,a});S.cash+=a;say(`คัดเมล็ดตำหนิออก ${fmt(pl.rm)} กก. ขายเป็นเกรดต่ำได้ ${B(a)}`)}
@@ -525,6 +525,26 @@ const PIC={
  'ch:retail':()=>fr(`${[[30,'#c8102e'],[56,'#2d7a4c'],[82,'#3a2316']].map(([x,c])=>`<path d="M${x} 78V44l4-6h14l4 6v34z" fill="${c}"/><rect x="${x+4}" y="52" width="14" height="12" fill="#f4ecdc"/><circle cx="${x+11}" cy="46" r="2" fill="#0004"/>`).join('')}<rect x="114" y="26" width="30" height="52" rx="5" fill="#22160f"/><rect x="117" y="31" width="24" height="40" rx="2" fill="#f4ecdc"/><path d="M121 40h16M121 46h12" stroke="#c8102e" stroke-width="2"/><rect x="121" y="56" width="16" height="8" rx="2" fill="#2d7a4c"/>`)
 };
 Object.entries(MACH).forEach(([k,f])=>{if(!PIC['mach:'+k])PIC['mach:'+k]=()=>fr(f(),'#eef1f2')});
+
+const EVP={
+ drought:()=>fr(`<circle cx="126" cy="22" r="14" fill="#f4a72a"/>${bush(60,80,.9,{lf:'#b0a25a',dk:'#8f8446'})}<path d="M10 86l14 4l10-5l12 6M96 84l14 6l12-4l14 5M60 94l12-4" stroke="#9a7c52" stroke-width="2" fill="none"/>`,'#f8dcae','#d0ad7a'),
+ seedling:()=>fr(`${[40,80,120].map((x,i)=>`<path d="M${x} 78v-14" stroke="#7a5a3a" stroke-width="2"/><ellipse cx="${x-5}" cy="64" rx="5" ry="2.5" fill="${i===1?'#5fa86c':'#a89a5a'}"/><ellipse cx="${x+5}" cy="62" rx="5" ry="2.5" fill="${i===1?'#5fa86c':'#8a7a4a'}"/>`).join('')}${grass(4,156,14,'#b9b06a')}<circle cx="132" cy="20" r="12" fill="#f4a72a"/>`,'#f8dcae','#d0ad7a'),
+ frost:()=>fr(`${bush(76,80,1.05,{lf:'#c9dde6',dk:'#9fbccb'})}${[[30,20],[120,26],[46,46],[132,54],[90,14]].map(([x,y])=>`<path d="M${x-6} ${y}h12M${x} ${y-6}v12M${x-4} ${y-4}l8 8M${x+4} ${y-4}l-8 8" stroke="#fff" stroke-width="1.6"/>`).join('')}<circle cx="138" cy="16" r="8" fill="#e8edf5"/>`,'#2c4a6b','#a9b9c4'),
+ rust:()=>fr(`<path d="M20 60Q60 10 140 40Q100 86 20 60Z" fill="#3f7d52"/><path d="M24 60Q80 44 136 41" stroke="#2a5a3a" stroke-width="2" fill="none"/>${[[60,40],[78,52],[96,38],[110,56],[70,62],[120,44]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${4+i%3*1.5}" fill="#e08a1e"/><circle cx="${x}" cy="${y}" r="${2+i%2}" fill="#c4570f"/>`).join('')}`,'#efe6d4'),
+ cbb:()=>PIC['pest:0'](),
+ storm:()=>fr(`<ellipse cx="50" cy="18" rx="34" ry="13" fill="#5b6670"/><ellipse cx="104" cy="16" rx="38" ry="14" fill="#4a545d"/>${Array.from({length:14},(_,i)=>`<path d="M${12+i*10} 34l-5 14" stroke="#8fb3c8" stroke-width="1.5"/>`).join('')}<path d="M96 28l-8 16h8l-6 14" stroke="#f4d03f" stroke-width="3" fill="none"/>${bush(50,80,.8)}<path d="M100 78l26-14M110 80l20 2" stroke="#6b4a32" stroke-width="4"/><path d="M96 86q30-6 58 2" stroke="#8a6a42" stroke-width="5" fill="none"/>`,'#8796a0','#9c8466'),
+ labor:()=>fr(`<path d="M30 54h50l-6 24H36z" fill="#b98b55"/><path d="M32 62h46M34 70h42" stroke="#8a6232" stroke-width="2"/>${[0,1,2,3].map(i=>`<ellipse cx="116" cy="${74-i*8}" rx="16" ry="5" fill="#e0b440" stroke="#a8801f"/>`).join('')}<text x="116" y="52" font-size="10" text-anchor="middle" fill="#7a5a12">฿</text><path d="M140 50V22M132 30l8-8l8 8" stroke="#c8102e" stroke-width="4" fill="none"/>`),
+ boom:()=>fr(`<path d="M16 70h128M16 70V14" stroke="#8a7a66" stroke-width="2"/><path d="M20 64l24-8l20 6l22-18l20 4l26-28" stroke="#2d7a4c" stroke-width="4" fill="none"/><path d="M122 18l12-2l-2 12" stroke="#2d7a4c" stroke-width="4" fill="none"/>${pile(60,84,'#a3b38c',6,'#77866a')}`,'#eaf3ea'),
+ crash:()=>fr(`<path d="M16 70h128M16 70V14" stroke="#8a7a66" stroke-width="2"/><path d="M20 22l24 8l20-6l22 18l20-4l26 26" stroke="#c8102e" stroke-width="4" fill="none"/><path d="M122 66l12 0l0-12" stroke="#c8102e" stroke-width="4" fill="none"/>${pile(60,84,'#a3b38c',6,'#77866a')}`,'#f6e6e4'),
+ goodrain:()=>fr(`<ellipse cx="60" cy="16" rx="26" ry="9" fill="#dfe8ee"/><ellipse cx="104" cy="14" rx="22" ry="8" fill="#e9f0f4"/>${Array.from({length:7},(_,i)=>`<path d="M${44+i*12} 28l-3 8" stroke="#7fb6d1" stroke-width="1.5"/>`).join('')}${bush(80,80,1.15,{ch:[...RED,[16,-26],[-18,-24],[0,-20],[-6,-38],[10,-34]]})}`,'#e6f1ea'),
+ calm:()=>fr(`<circle cx="128" cy="22" r="13" fill="#f6c34a"/>${bush(70,80,1.05,{ch:RED})}`,'#eaf1f4'),
+ rain:()=>fr(`<ellipse cx="60" cy="16" rx="30" ry="11" fill="#6f7b85"/><ellipse cx="108" cy="16" rx="30" ry="11" fill="#5f6a73"/>${Array.from({length:12},(_,i)=>`<path d="M${22+i*10} 32l-4 12" stroke="#7fb6d1" stroke-width="1.6"/>`).join('')}<path d="M8 66h144l6 12H2z" fill="#9c978f"/>${pile(80,70,'#cdbd98',16,'#8a7a5a',5)}`,'#aab4bb'),
+ rainsafe:()=>fr(`<ellipse cx="60" cy="14" rx="30" ry="10" fill="#6f7b85"/>${Array.from({length:8},(_,i)=>`<path d="M${30+i*10} 26l-4 10" stroke="#7fb6d1" stroke-width="1.6"/>`).join('')}<g transform="translate(0 6)">${MACH.dryer()}</g>`,'#c9d2d8'),
+ sun:()=>fr(`<circle cx="128" cy="22" r="14" fill="#f6c34a"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<path d="M${128+Math.cos(a)*18} ${22+Math.sin(a)*18}l${Math.cos(a)*6} ${Math.sin(a)*6}" stroke="#f6c34a" stroke-width="2"/>`}).join('')}<path d="M8 66h144l6 12H2z" fill="#c9c4bb"/>${pile(70,70,'#eadcb6',16,'#c4af80')}`,'#fbe8cf'),
+ fermok:()=>fr(`${MACH.tank()}<circle cx="124" cy="60" r="12" fill="#2d7a4c"/><path d="M118 60l4 4l8-8" stroke="#fff" stroke-width="3" fill="none"/>`,'#e8f1f3'),
+ fermbad:()=>fr(`${MACH.tank()}<path d="M36 30q-6-8 0-14M44 34q-6-8 0-14" stroke="#7a8a3a" stroke-width="2" fill="none"/><circle cx="124" cy="60" r="12" fill="#c8102e"/><path d="M119 55l10 10M129 55l-10 10" stroke="#fff" stroke-width="3"/>`,'#f2e6e4')
+};
+const evCards=a=>a.length?`<div class="grid evg">${a.map(x=>`<div class="ev ${x.k}">${EVP[x.e]?EVP[x.e]():''}<p>${x.t}</p></div>`).join('')}</div>`:'';
 const picOf=k=>PIC[k]?`<span class="pic">${PIC[k]()}</span>`:'';
 
 /* ================= มุมมอง ================= */
@@ -579,14 +599,18 @@ const VIEW={
   planTable(pl)+goBtn(pl,'ยืนยันแผนดูแลปีนี้')},
  harvest(){
   if(S.phase==='sell')return lead(tray('cherry'),`เก็บเกี่ยวได้ ${fmt(S.kg)} กก.`,`<p>คุณภาพคาดการณ์ ${f1(qEff())} คะแนน ตำหนิ ${f1(S.def)}%</p>`)+sellBox();
-  const ev=`<div class="sec"><h3>เหตุการณ์ปีนี้</h3>${logList(yLog())}</div>`;
-  if(ageF()===0)return lead(tree(),`ปีที่ ${S.year}: ต้นยังไม่ให้ผล`,`<p>ต้นอายุ ${S.age} ปี สุขภาพ ${Math.round(S.health)}/100 จะเริ่มให้ผลปีที่ ${firstYield()}</p>`)+ev+`<div class="row"><button class="go" type="button" data-act="endyear">ปิดบัญชีปีนี้</button></div>`;
+  const evs=yLog().filter(x=>x.e&&!['fermok','fermbad','rain','rainsafe','sun'].includes(x.e));
+  if(S.phase==='events'){const bad=evs.filter(x=>x.k==='bad').length,young=ageF()===0;
+   return`<h2>ปีที่ ${S.year}: เหตุการณ์ปีนี้</h2><p class="note">${evs.length===1&&evs[0].e==='calm'?'ปีนี้อากาศปกติ':bad?`เจอเหตุการณ์ร้าย ${bad} เรื่อง`:'ปีนี้มีข่าวดี'} · สุขภาพต้นตอนนี้ ${Math.round(S.health)}/100</p>
+   <div class="sec">${evCards(evs)}</div>
+   <div class="row">${young?`<p>ต้นอายุ ${S.age} ปี ยังไม่ให้ผล จะเริ่มให้ผลปีที่ ${firstYield()}</p><button class="go" type="button" data-act="endyear">ปิดบัญชีปีนี้</button>`:`<button class="go" type="button" data-act="seen">ไปเก็บเกี่ยว</button>`}</div>`}
+  const ev='';
   const pl=PLAN.harvest();
   return lead(tree(),`ปีที่ ${S.year}: เก็บเกี่ยว`,`<p>สุขภาพต้น ${Math.round(S.health)}/100 · ผลผลิตจากเหตุการณ์ ×${S.yMul.toFixed(2)}</p>`)+ev+
   `<div class="sec"><h3>วิธีเก็บเกี่ยว</h3><div class="grid">${HARV.map((h,i)=>opt('harv',i,S.o.harv===i,h.name,h.d,tg(h.rate+' กก./แรง')+tg('ตำหนิ +'+h.def+'%'))).join('')}</div></div>`+planTable(pl)+goBtn(pl,'เก็บเกี่ยว')},
  process(){const pl=PLAN.process();return lead(tray('wet',PROC[S.o.proc].id),'เลือกวิธีโปรเสส',`<p>ผลสด ${fmt(S.kg)} กก. ต้องแปรรูปภายใน 24 ชม. หลังเก็บ ระหว่างโปรเสสและตากยังขายไม่ได้</p>`)+
   `<div class="sec"><div class="grid">${PROC.map((p,i)=>opt('proc',i,S.o.proc===i,p.name,p.d,tg('คุณภาพ +'+f1(p.q*Bn().pm))+tg('ตากนาน ×'+p.dm))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'เริ่มโปรเสส')},
- dry(){if(S.phase==='sell')return lead(tray(S.form),`ได้${FORM[S.form]} ${fmt(S.kg)} กก.`,`<p>ความชื้นเหลือราว 11% คุณภาพคาดการณ์ ${f1(qEff())} คะแนน ตำหนิ ${f1(S.def)}%</p>${logList(yLog().slice(-1))}`)+sellBox();
+ dry(){if(S.phase==='sell')return lead(tray(S.form),`ได้${FORM[S.form]} ${fmt(S.kg)} กก.`,`<p>ความชื้นเหลือราว 11% คุณภาพคาดการณ์ ${f1(qEff())} คะแนน ตำหนิ ${f1(S.def)}%</p>${evCards(yLog().filter(x=>['rain','rainsafe','sun','fermok','fermbad'].includes(x.e)))}`)+sellBox();
   const pl=PLAN.dry();return lead(tray('wet',S.proc),'เลือกวิธีตาก',`<p>${FORM.wet} ${fmt(S.kg)} กก. (${PROC.find(p=>p.id===S.proc).name})</p>`)+
   `<div class="sec"><div class="grid">${DRY.map((d,i)=>opt('dry',i,S.o.dry===i,d.name,d.d,tg('รับฝน '+Math.round(d.exp*100)+'%')+(d.id!=='patio'&&has(d.id)?tg('มี '+S.owned[d.id].n+' ชุด','good'):''))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'เริ่มตาก')},
  mill(){if(S.phase==='sell')return lead(tray('green'),`ได้สารกาแฟ ${fmt(S.kg)} กก.`,`<p>คะแนนคัพ ${f1(qEff())} · ตำหนิ ${f1(S.def)}% ${qEff()>=80?tg('เกรดพิเศษ (Specialty)','good'):''}</p>${logList(yLog().slice(-1))}`)+sellBox();
@@ -601,7 +625,7 @@ const VIEW={
   ${yearFigs(f)}
   ${priceTable(S.year)}
   ${sn.length>1?`<div class="sec"><h3>ถ้าขายทั้งหมด ณ แต่ละจุดในปีนี้ จะได้กำไรทางเศรษฐศาสตร์เท่าไร</h3>${bars(sn.map(s=>({l:s.l,v:s.e,half:1,c:s.me?'var(--ink)':undefined})),mx,B)}</div>`:''}
-  <div class="sec"><h3>เหตุการณ์ปีนี้</h3>${logList(yLog())}</div>
+  <div class="sec"><h3>เหตุการณ์ปีนี้</h3>${evCards(yLog().filter(x=>x.e))}</div>
   ${catBars(S.year)}
   <div class="row"><button class="go" type="button" data-act="nextyear">${last?'ดูสรุปทั้งเกม':'เริ่มปีที่ '+(S.year+1)}</button></div>`},
  final(){return final()}
@@ -702,12 +726,13 @@ function act(a,v){
  else if(a==='do')DO[S.stage]();
  else if(a==='sell')sell();
  else if(a==='endyear')endYear();
+ else if(a==='seen')S.phase='choose';
  else if(a==='nextyear')nextYear();
  else if(a==='replay'){const k={type:S.type,zone:S.zone,bean:S.bean,seed:S.seed,start:S.start,years:S.years};S=fresh(k.seed);Object.assign(S,k);initGame()}
  else if(a==='new')S=fresh();
  else return;
  render();
- if(['next','back','do','sell','replay','new','endyear','nextyear'].includes(a))$('#main').scrollIntoView({block:'start'});
+ if(['next','back','do','sell','replay','new','endyear','nextyear','seen'].includes(a))$('#main').scrollIntoView({block:'start'});
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el.dataset.act,el.dataset.v)});
 document.addEventListener('input',e=>{if(e.target.id==='pct'){S.pct=+e.target.value;updSell()}if(e.target.id==='seed')S.seed=e.target.value});
