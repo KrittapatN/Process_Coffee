@@ -229,7 +229,7 @@ function seedNum(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.ch
 function fresh(seed){return{seed:seed||String(1000+Math.floor(Math.random()*9000)),r:0,stage:'player',phase:'choose',type:null,zone:null,bean:null,start:'old',years:5,
  year:1,age:0,health:75,owned:{},treeBook:0,treeRate:0,nw0:0,cash:0,market:1,wageM:1,days:0,yMul:1,evDef:0,evQ:0,careQ:0,pMul:1,
  o:{fert:1,prune:1,weed:1,pest:1,irr:0,shade:0,harv:1,proc:2,dry:1,sort:1,roast:1,ch:'whole',m:{}},
- kg:0,form:null,q:0,def:0,proc:null,cherry:0,ledger:[],sales:[],log:[],snaps:[],ylog:[],pct:0,saved:false}}
+ kg:0,form:null,q:0,def:0,proc:null,cherry:0,ledger:[],sales:[],log:[],snaps:[],prices:[],ylog:[],pct:0,saved:false}}
 const has=id=>(S.owned[id]?.n||0)>0;
 const ageF=()=>{const a=Bn().age;return S.age>=a.length?1:a[S.age-1]||0};
 const firstYield=()=>Bn().age.findIndex(x=>x>0)+1;
@@ -323,7 +323,7 @@ const PLAN={
   L.push({l:'จดแจ้ง อย. ฉลาก และตัวอย่างชิมให้ลูกค้า',c:'บรรจุภัณฑ์และการตลาด',a:8000,k:'op'},{l:'กาแฟคั่วค้างสต็อกและเสียหาย 5%',c:'บรรจุภัณฑ์และการตลาด',a:rev*.05,k:'op'});
   L.push({l:`ขนส่งถึงลูกค้า ${fmt(ro)} กก. × ฿3`,c:'ขนส่ง',a:ro*3,k:'op'});
   L.push(...laborLines(m.pd+wk/300+rk/60,famCap(30)*.6,'คั่วและแพ็ก'));
-  return{L,days:30,avg:.5,rev,ro,ms:['roaster'],kgM:kg,info:[['กาแฟคั่วที่ได้',fmt(ro)+' กก.'],['ราคาขายส่ง',B(uw)+'/กก.'],...(rk?[['ขายปลีก',fmt(rk)+' กก. × '+B(ur)]]:[]),...(over>0?[['เกินความต้องการตลาด',fmt(over)+' กก. ลด 25%']]:[]),['รายได้คาดการณ์',B(rev)]]}}
+  return{L,days:30,avg:.5,rev,ro,uw,ur,rk,fit:r.fit(qe),rn:r.name,ms:['roaster'],kgM:kg,info:[['กาแฟคั่วที่ได้',fmt(ro)+' กก.'],['ราคาขายส่ง',B(uw)+'/กก.'],...(rk?[['ขายปลีก',fmt(rk)+' กก. × '+B(ur)]]:[]),...(over>0?[['เกินความต้องการตลาด',fmt(over)+' กก. ลด 25%']]:[]),['รายได้คาดการณ์',B(rev)]]}}
 };
 const need=pl=>sum(pl.L.filter(l=>l.k==='op'||l.k==='cap'),l=>l.a);
 const canPay=pl=>need(pl)<=S.cash+T().credit+1;
@@ -342,7 +342,7 @@ function book(stage,pl){
   if(l.infra)addAsset(l.infra,1,l.a,INFRA[l.infra].life);
   if(l.dep==='tree')S.treeBook-=l.a;else if(l.dep)S.owned[l.dep].book-=l.a});
  carry(stage,pl.days,pl.avg)}
-function snap(label){const f=fin(S.year),v=S.kg*unit(S.form);S.snaps.push({y:S.year,l:label,e:f.econ+v})}
+function snap(label){const f=fin(S.year),u=unit(S.form),v=S.kg*u;S.snaps.push({y:S.year,l:label,e:f.econ+v});(S.prices||(S.prices=[])).push({y:S.year,l:FORM[S.form],u,mk:S.market,q:qEff()})}
 
 /* ================= เหตุการณ์ประจำปี ================= */
 function events(){
@@ -389,7 +389,7 @@ const DO={
   if(pl.rm>0){const a=pl.rm*b.price*.22*S.market;S.sales.push({y:S.year,s:'mill',l:`ขายเมล็ดตกเกรด ${fmt(pl.rm)} กก.`,a});S.cash+=a;say(`คัดเมล็ดตำหนิออก ${fmt(pl.rm)} กก. ขายเป็นเกรดต่ำได้ ${B(a)}`)}
   S.def*=1-s.rem;S.kg=pl.g-pl.rm;S.form='green';moveMarket(.06);snap('ขายสารกาแฟ');S.phase='sell';S.pct=0},
  roast(){const pl=PLAN.roast();book('roast',pl);
-  S.sales.push({y:S.year,s:'roast',l:`ขายกาแฟคั่ว ${fmt(pl.ro)} กก.`,a:pl.rev});S.cash+=pl.rev;
+  S.sales.push({y:S.year,s:'roast',l:`ขายกาแฟคั่ว ${fmt(pl.ro)} กก.`,a:pl.rev});(S.prices||(S.prices=[])).push({y:S.year,l:'กาแฟ'+pl.rn+' ขายส่ง',u:pl.uw,mk:S.market,q:qEff(),fit:pl.fit},...(pl.rk?[{y:S.year,l:'กาแฟ'+pl.rn+' ขายปลีก',u:pl.ur,mk:S.market,q:qEff(),fit:pl.fit,retail:1}]:[]));S.cash+=pl.rev;
   say(`คั่วและขายกาแฟ ${fmt(pl.ro)} กก. ได้ ${B(pl.rev)}`,'good');S.kg=0;endYear()}
 };
 const NEXT={harvest:'process',dry:'mill',mill:'roast'};
@@ -399,7 +399,7 @@ function sell(){const k=S.kg*S.pct/100;
  S.stage=NEXT[S.stage];S.phase='choose';S.pct=0}
 function endYear(){carry('year',Math.max(0,365-S.days),.6);
  const f=fin(S.year);S.snaps.push({y:S.year,l:'ผลจริงปีนี้',e:f.econ,me:1});
- S.ylog.push({y:S.year,age:S.age,h:S.health,kg:S.cherry,q:S.cherry?qEff():null,cash:S.cash,nw:netWorth(),...f});
+ S.ylog.push({y:S.year,age:S.age,h:S.health,kg:S.cherry,q:S.cherry?qEff():null,mk:S.market,cash:S.cash,nw:netWorth(),...f});
  S.stage='yearEnd';S.phase='done'}
 function nextYear(){
  if(S.year>=S.years){finalize();return}
@@ -465,7 +465,7 @@ function planTable(pl){
  ${canPay(pl)?'':`<p class="warn">เงินสดรวมวงเงินกู้ไม่พอ ลองเปลี่ยนเป็นเช่าเครื่องหรือเลือกทางที่ถูกกว่า</p>`}</div>`}
 function lead(pic,title,text){return`<div class="lead">${pic}<div><h2>${title}</h2>${text}</div></div>`}
 function sellBox(){const u=unit(S.form);return`<div class="sell"><h3>ขาย${FORM[S.form]}ตอนนี้ไหม</h3>
- <p>ราคารับซื้อวันนี้ <b>${B2(u)}/กก.</b> · ดัชนีตลาด ${S.market.toFixed(2)} · มี ${fmt(S.kg)} กก. มูลค่า ${B(S.kg*u)}</p>
+ <p>ราคารับซื้อวันนี้ <b>${B2(u)}/กก.</b> · มี ${fmt(S.kg)} กก. มูลค่า ${B(S.kg*u)}</p>
  <label for="pct" class="note">สัดส่วนที่ขาย ส่วนที่เหลือนำไปแปรรูปต่อ</label>
  <input type="range" id="pct" min="0" max="100" step="5" value="${S.pct}">
  <p id="sellTxt"></p><div class="row"><button class="go" type="button" data-act="sell" id="sellBtn"></button></div></div>`}
@@ -517,18 +517,25 @@ const VIEW={
   const pl=PLAN.mill();return lead(tray(S.form),'สีและคัดเกรด',`<p>${FORM[S.form]} ${fmt(S.kg)} กก. เมล็ดตำหนิตอนนี้ ${f1(S.def)}%</p>`)+
   `<div class="sec"><div class="grid">${SORT.map((s,i)=>opt('sort',i,S.o.sort===i,s.name,s.d,tg('คัดออก '+s.rem*100+'%'))).join('')}</div></div>`+machines(pl)+planTable(pl)+goBtn(pl,'สีและคัดเกรด')},
  roast(){const pl=PLAN.roast(),q=qEff();return lead(tray('roasted'),'คั่วและขาย',`<p>สารกาแฟ ${fmt(S.kg)} กก. คะแนน ${f1(q)} ตลาดกาแฟคั่วรับเต็มราคาได้ ${fmt(WHOLE_CAP)} กก.</p>`)+
-  `<div class="sec"><h3>ระดับการคั่ว</h3><div class="grid">${ROAST.map((r,i)=>opt('roast',i,S.o.roast===i,r.name,r.d,tg('น้ำหนักหาย '+r.loss*100+'%')+tg('ราคา ×'+r.fit(q),r.fit(q)>1?'good':r.fit(q)<.95?'bad':''))).join('')}</div></div>
-  <div class="sec"><h3>ช่องทางขาย</h3><div class="grid">${opt('ch','whole',S.o.ch==='whole','ขายส่งร้านกาแฟ','ถุง 1 กก. ขายได้ทุกปริมาณ')}${opt('ch','retail',S.o.ch==='retail','ขายปลีกแบรนด์ตัวเอง',`ราคา ×1.75 แต่ขายได้ไม่เกิน ${fmt(T().retail)} กก. ส่วนเกินขายส่ง เสียค่าการตลาด 20%`)}</div></div>`+
+  `<div class="sec"><h3>ระดับการคั่ว</h3><div class="grid">${ROAST.map((r,i)=>opt('roast',i,S.o.roast===i,r.name,r.d,tg('น้ำหนักหาย '+r.loss*100+'%'))).join('')}</div></div>
+  <div class="sec"><h3>ช่องทางขาย</h3><div class="grid">${opt('ch','whole',S.o.ch==='whole','ขายส่งร้านกาแฟ','ถุง 1 กก. ขายได้ทุกปริมาณ')}${opt('ch','retail',S.o.ch==='retail','ขายปลีกแบรนด์ตัวเอง',`ราคาสูงกว่าขายส่ง แต่ขายได้ไม่เกิน ${fmt(T().retail)} กก. ส่วนเกินขายส่ง เสียค่าการตลาด 20%`)}</div></div>`+
   machines(pl)+planTable(pl)+goBtn(pl,'คั่วและขายทั้งหมด')},
  yearEnd(){const f=fin(S.year),sn=S.snaps.filter(s=>s.y===S.year),mx=Math.max(1,...sn.map(s=>Math.abs(s.e)));const last=S.year>=S.years;
   return`<h2>สรุปปีที่ ${S.year}: ${f.econ>=0?'คุ้มทุนเต็มรูปแบบ':f.cf>=0?'เงินสดเป็นบวก แต่ยังขาดทุนเมื่อคิดค่าเสื่อมและต้นทุนแฝง':'ปีนี้เงินสดติดลบ'}</h2>
   ${yearFigs(f)}
+  ${priceTable(S.year)}
   ${sn.length>1?`<div class="sec"><h3>ถ้าขายทั้งหมด ณ แต่ละจุดในปีนี้ จะได้กำไรทางเศรษฐศาสตร์เท่าไร</h3>${bars(sn.map(s=>({l:s.l,v:s.e,half:1,c:s.me?'var(--ink)':undefined})),mx,B)}</div>`:''}
   <div class="sec"><h3>เหตุการณ์ปีนี้</h3>${logList(yLog())}</div>
   ${catBars(S.year)}
   <div class="row"><button class="go" type="button" data-act="nextyear">${last?'ดูสรุปทั้งเกม':'เริ่มปีที่ '+(S.year+1)}</button></div>`},
  final(){return final()}
 };
+function priceTable(y){const P=(S.prices||[]).filter(p=>p.y===y),mk=S.ylog.find(r=>r.y===y)?.mk??S.market;
+ const words=m=>m>=1.1?'ราคาดีกว่าปกติมาก':m>=1.02?'ราคาดีกว่าปกติ':m>.98?'ราคาปกติ':m>.9?'ราคาต่ำกว่าปกติ':'ราคาต่ำกว่าปกติมาก';
+ return`<div class="sec"><h3>ราคาตลาดปีนี้: ตัวคูณ ×${mk.toFixed(2)} (${words(mk)})</h3>
+ <p class="note">ตัวคูณ 1.00 คือราคาปกติ ราคารับซื้อทุกจุดคูณด้วยตัวเลขนี้ ณ วันที่ขาย ส่วนกาแฟคั่วคูณเพิ่มตามระดับการคั่วที่เข้ากับคุณภาพเมล็ด</p>
+ ${P.length?`<div class="scroll"><table><thead><tr><th>จุดขาย</th><th class="n">ตัวคูณตลาดวันนั้น</th><th class="n">คะแนนคัพ</th><th class="n">ตัวคูณการคั่ว</th><th class="n">ราคา/กก.</th></tr></thead><tbody>
+ ${P.map(p=>`<tr><td>${p.l}</td><td class="n">×${p.mk.toFixed(2)}</td><td class="n">${f1(p.q)}</td><td class="n">${p.fit?'×'+p.fit.toFixed(2)+(p.retail?' ×1.75 ปลีก':''):'-'}</td><td class="n">${B2(p.u)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ปีนี้ยังไม่มีผลผลิตขาย</p>'}</div>`}
 function yearFigs(f){return`<div class="figs">
   <div class="kpi">รายได้<strong>${B(f.rev)}</strong></div><div class="kpi">ค่าใช้จ่ายเงินสด<strong>${B(f.op)}</strong></div>
   <div class="kpi">เงินลงทุน<strong>${B(f.cap)}</strong></div><div class="kpi ${f.cf<0?'neg':'pos'}">กระแสเงินสดสุทธิ<strong>${B(f.cf)}</strong></div>
@@ -551,8 +558,8 @@ function final(){const f=fin(),nw=netWorth(),d=nw-S.nw0,t=T();
   <div class="kpi">มูลค่าต้นกาแฟคงเหลือ<strong>${B(S.treeBook)}</strong></div><div class="kpi ${f.cf<0?'neg':'pos'}">กระแสเงินสดรวม<strong>${B(f.cf)}</strong></div>
   <div class="kpi ${f.econ<0?'neg':'pos'}">กำไรทางเศรษฐศาสตร์รวม<strong>${B(f.econ)}</strong></div><div class="kpi">คืนทุนเงินสด<strong>${pay?'ปีที่ '+pay:'ยังไม่คืนทุน'}</strong></div></div>
  <div class="sec"><h3>กำไรทางเศรษฐศาสตร์รายปี</h3>${bars(S.ylog.map(r=>({l:`ปีที่ ${r.y} · ต้น ${r.age} ปี`,v:r.econ,half:1})),mx,B)}</div>
- <div class="sec"><h3>รายปี</h3><div class="scroll"><table><thead><tr><th>ปี</th><th class="n">สุขภาพต้น</th><th class="n">ผลสด กก.</th><th class="n">คะแนน</th><th class="n">รายได้</th><th class="n">ลงทุน</th><th class="n">เงินสดสุทธิ</th><th class="n">กำไรเศรษฐศาสตร์</th></tr></thead><tbody>
- ${S.ylog.map(r=>`<tr><td>${r.y}</td><td class="n">${Math.round(r.h)}</td><td class="n">${fmt(r.kg)}</td><td class="n">${r.q?f1(r.q):'-'}</td><td class="n">${fmt(r.rev)}</td><td class="n">${fmt(r.cap)}</td><td class="n">${fmt(r.cf)}</td><td class="n">${fmt(r.econ)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="sec"><h3>รายปี</h3><div class="scroll"><table><thead><tr><th>ปี</th><th class="n">สุขภาพต้น</th><th class="n">ผลสด กก.</th><th class="n">คะแนน</th><th class="n">ตัวคูณตลาด</th><th class="n">รายได้</th><th class="n">ลงทุน</th><th class="n">เงินสดสุทธิ</th><th class="n">กำไรเศรษฐศาสตร์</th></tr></thead><tbody>
+ ${S.ylog.map(r=>`<tr><td>${r.y}</td><td class="n">${Math.round(r.h)}</td><td class="n">${fmt(r.kg)}</td><td class="n">${r.q?f1(r.q):'-'}</td><td class="n">×${(r.mk??1).toFixed(2)}</td><td class="n">${fmt(r.rev)}</td><td class="n">${fmt(r.cap)}</td><td class="n">${fmt(r.cf)}</td><td class="n">${fmt(r.econ)}</td></tr>`).join('')}</tbody></table></div></div>
  ${catBars()}
  <div class="sec"><h3>เครื่องจักรและโครงสร้างที่มีตอนจบ</h3><div class="scroll"><table><tbody>${Object.entries(S.owned).map(([id,v])=>`<tr><td>${(M[id]||INFRA[id]).name}${M[id]?' × '+v.n:''}</td><td class="n">มูลค่าซาก ${B(v.book)}</td></tr>`).join('')||'<tr><td>ไม่มี</td></tr>'}</tbody></table></div></div>
  <div class="row"><button class="go" type="button" data-act="replay">เล่นรหัสเดิมด้วยทางเลือกใหม่</button><button class="ghost" type="button" data-act="new">เริ่มเกมใหม่</button></div>
@@ -574,7 +581,7 @@ function side(){
  <div class="big" style="margin-top:10px">${B(Math.max(0,S.cash))}</div><p class="note">เงินสด${loan?` · ใช้เงินกู้ <b class="warn">${B(loan)}</b>`:''} · วงเงินกู้เหลือ ${B(Math.max(0,t.credit-loan))}</p>
  <hr><dl><dt>อายุต้นกาแฟ</dt><dd>${S.age} ปี</dd><dt>สุขภาพต้น</dt><dd>${Math.round(S.health)}/100</dd></dl><div class="hb"><i style="width:${S.health}%;background:${hc}"></i></div>
  <dl>${S.form&&S.kg>0?`<dt>สต็อก</dt><dd>${FORM[S.form]}</dd><dt>น้ำหนัก</dt><dd>${fmt(S.kg)} กก.</dd><dt>คะแนนคัพคาดการณ์</dt><dd>${f1(qEff())}</dd><dt>เมล็ดตำหนิ</dt><dd>${f1(S.def)}%</dd>`:''}
- <dt>ดัชนีราคาตลาด</dt><dd>${S.market.toFixed(2)}</dd><dt>ค่าแรงปีนี้</dt><dd>${B(wage())}/วัน</dd>
+ <dt>ค่าแรงปีนี้</dt><dd>${B(wage())}/วัน</dd>
  <dt>รายได้ปีนี้</dt><dd>${B(fin(S.year).rev)}</dd><dt>เงินสดจ่ายปีนี้</dt><dd>${B(fin(S.year).op+fin(S.year).cap)}</dd>
  ${S.kg>0&&unit(S.form)?`<dt>มูลค่าสต็อกวันนี้</dt><dd>${B(S.kg*unit(S.form))}</dd>`:''}
  <dt>ความมั่งคั่งสุทธิ</dt><dd>${B(netWorth())}</dd></dl>
