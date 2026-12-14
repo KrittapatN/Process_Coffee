@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>เส้นทางกาแฟไทย</title>
-<meta name="claude:search" content="เกมจำลองธุรกิจสวนกาแฟไทยหลายปี ผู้เล่นเลือกประเภทเกษตรกร พื้นที่ตามระดับความสูง และสายพันธุ์อาราบิก้า โรบัสต้า ลิเบอริก้า หรือเอ็กเซลซ่า ปลูกใหม่หรือเริ่มจากสวนเดิม ดูแลแปลงทุกปี เจอเหตุการณ์สุ่ม เช่น ภัยแล้ง ราสนิม มอดเจาะผล แล้วโปรเสส ตาก สี คั่ว โดยเลือกซื้อหรือเช่าเครื่องจักรและขายระหว่างทางได้ เกมคำนวณต้นทุนเงินสด ค่าแรง ค่าเสื่อม และต้นทุนแฝงทุกปี">
+<meta name="claude:search" content="เกมจำลองธุรกิจสวนกาแฟไทยหลายปี ผู้เล่นเลือกประเภทเกษตรกร เลือกพื้นที่ปลูกจากแผนที่ประเทศไทยซึ่งแต่ละจุดมีความสูงต่างกัน และสายพันธุ์อาราบิก้า โรบัสต้า ลิเบอริก้า หรือเอ็กเซลซ่า ปลูกใหม่หรือเริ่มจากสวนเดิม ดูแลแปลงทุกปี เจอเหตุการณ์สุ่ม เช่น ภัยแล้ง ราสนิม มอดเจาะผล แล้วโปรเสส ตาก สี คั่ว โดยเลือกซื้อหรือเช่าเครื่องจักรและขายระหว่างทางได้ เกมคำนวณต้นทุนเงินสด ค่าแรง ค่าเสื่อม และต้นทุนแฝงทุกปี">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10p
 details{margin-top:28px;background:var(--card);border-radius:14px;padding:14px 18px}
 summary{cursor:pointer;font-family:Kanit,sans-serif;font-size:18px;min-height:32px}
 svg text{font-family:Kanit,"IBM Plex Sans Thai",sans-serif}
-.zone-band{cursor:pointer}
+.pin{cursor:pointer}.mapw{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}.mapw .list{display:grid;gap:10px;max-height:640px;overflow-y:auto;padding-inline-end:4px}@media(max-width:760px){.mapw{grid-template-columns:minmax(0,1fr)}.mapw svg{max-width:360px;margin:0 auto;display:block}.mapw .list{max-height:none}}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
 .ok-m{background:var(--card);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.opt,.go{transition:border-color .15s,background .15s}}
 @media(max-width:600px){table{font-size:13px}}
@@ -141,12 +141,30 @@ const TYPES={
  large:{name:'ฟาร์มและโรงคั่วขนาดใหญ่',tag:'ต้นทุนมาก',rai:80,cash:3000000,credit:2000000,rate:.06,family:2,overhead:180000,retail:1200,fail:.08,
   owns:{pulper:2,tank:4,bed:8,dome:4,dryer:1,huller:2,sorter:1,roaster:1,irr:1},desc:'เครื่องจักรครบ แต่จ้างแรงงานเกือบทั้งหมดและมีค่าใช้จ่ายคงที่สูง'}
 };
+/* พื้นที่ปลูกบนแผนที่: ความสูงกำหนดภูมิอากาศพื้นฐาน แต่ละพื้นที่ปรับฝน แล้ง ขนส่ง และราคาที่ดินเอง */
+const BAND={peak:{rain:.35,frost:.15,drought:.15,c:'#5b7fa3'},high:{rain:.3,frost:.07,drought:.17,c:'#2d7a4c'},mid:{rain:.3,frost:0,drought:.2,c:'#9a8a2e'},low:{rain:.45,frost:0,drought:.25,c:'#c8632a'}};
+const bandOf=m=>m>=1400?'peak':m>=1000?'high':m>=600?'mid':'low';
 const ZONES=[
- {id:'peak',name:'ที่สูงมาก',alt:'เกิน 1,400 ม.',where:'ดอยอินทนนท์ ขุนช่างเคี่ยน (เชียงใหม่)',rain:.35,tr:2.2,land:900,frost:.15,drought:.15,note:'อากาศเย็นจัดในฤดูหนาว ทางขึ้นลงลำบาก'},
- {id:'high',name:'ที่สูง',alt:'1,000–1,400 ม.',where:'ดอยช้าง ดอยตุง (เชียงราย) ปางมะผ้า (แม่ฮ่องสอน)',rain:.3,tr:1.6,land:1000,frost:.07,drought:.17,note:'อากาศเย็น หมอกมาก ถนนบนดอย'},
- {id:'mid',name:'ที่สูงปานกลาง',alt:'600–1,000 ม.',where:'น่าน แพร่ ลำปาง',rain:.3,tr:1,land:1200,frost:0,drought:.2,note:'อากาศอุ่น หน้าแล้งยาว'},
- {id:'low',name:'ที่ราบต่ำ',alt:'ต่ำกว่า 600 ม.',where:'ชุมพร ระนอง สุราษฎร์ธานี',rain:.45,tr:.6,land:1500,frost:0,drought:.25,note:'ร้อนชื้น ฝนชุก ขนส่งสะดวก'}
-];
+ {id:'inthanon',name:'ดอยอินทนนท์',prov:'เชียงใหม่',m:1450,lon:98.52,lat:18.55,tr:2.4,land:900,note:'ยอดดอยสูงสุดของไทย หนาวจัด ถนนชันและไกล'},
+ {id:'maechantai',name:'แม่จันใต้',prov:'เชียงราย',m:1400,lon:99.42,lat:19.5,tr:2.6,land:800,note:'หมู่บ้านอาข่าบนสันดอย ทางลูกรังช่วงฝน'},
+ {id:'doichang',name:'ดอยช้าง',prov:'เชียงราย',m:1300,lon:99.66,lat:19.82,tr:1.8,land:1000,note:'ชุมชนกาแฟเก่าแก่ มีโรงสีและผู้รับซื้อหลายราย'},
+ {id:'khunchang',name:'ขุนช่างเคี่ยน',prov:'เชียงใหม่',m:1300,lon:98.9,lat:18.85,tr:1.5,land:1100,note:'ใกล้ตัวเมืองเชียงใหม่ ขนส่งสะดวกสำหรับที่สูง'},
+ {id:'doisaket',name:'เทพเสด็จ ดอยสะเก็ด',prov:'เชียงใหม่',m:1150,lon:99.3,lat:18.98,tr:1.4,land:1100,note:'ป่าเมี่ยงผสมกาแฟใต้ร่มไม้'},
+ {id:'doitung',name:'ดอยตุง',prov:'เชียงราย',m:1100,lon:99.83,lat:20.3,tr:1.6,land:1000,note:'ติดชายแดน หมอกหนา ฝนชุกกว่าดอยอื่น',rain:.36},
+ {id:'pangmapha',name:'ปางมะผ้า',prov:'แม่ฮ่องสอน',m:1050,lon:98.25,lat:19.5,tr:2.2,land:700,note:'ไกลตลาดที่สุดในภาคเหนือ ถนนโค้งมาก'},
+ {id:'nan',name:'ปัว ดอยภูคา',prov:'น่าน',m:950,lon:101.05,lat:19.2,tr:1.5,land:900,note:'ดินดี หน้าแล้งยาว'},
+ {id:'loei',name:'ภูเรือ',prov:'เลย',m:850,lon:101.45,lat:17.45,tr:1.2,land:1000,note:'อากาศเย็นช่วงหนาว แล้งจัดหน้าร้อน',drought:.26},
+ {id:'lampang',name:'แจ้ห่ม',prov:'ลำปาง',m:850,lon:99.6,lat:18.65,tr:1.1,land:1000,note:'ป่าเมี่ยงเดิม เปลี่ยนมาปลูกกาแฟ'},
+ {id:'khaokho',name:'เขาค้อ',prov:'เพชรบูรณ์',m:900,lon:101.0,lat:16.65,tr:1.0,land:1300,note:'เมืองท่องเที่ยว ขายปลีกหน้าสวนได้'},
+ {id:'phrae',name:'ร้องกวาง',prov:'แพร่',m:700,lon:100.38,lat:18.35,tr:1.0,land:1100,note:'อากาศอุ่น หน้าแล้งร้อน'},
+ {id:'kanchanaburi',name:'ทองผาภูมิ',prov:'กาญจนบุรี',m:350,lon:98.65,lat:14.7,tr:.9,land:1000,note:'ป่าตะวันตก แล้งกว่าภาคใต้',rain:.3,drought:.3},
+ {id:'chanthaburi',name:'เขาคิชฌกูฏ',prov:'จันทบุรี',m:250,lon:102.1,lat:12.85,tr:.7,land:2200,note:'ฝนชุก ที่ดินแพงเพราะแข่งกับสวนทุเรียน',rain:.5},
+ {id:'chumphon',name:'ท่าแซะ',prov:'ชุมพร',m:100,lon:99.15,lat:10.7,tr:.6,land:1500,note:'แหล่งโรบัสต้าใหญ่ที่สุด มีลานรับซื้อทั่วไป'},
+ {id:'ranong',name:'กระบุรี',prov:'ระนอง',m:120,lon:98.8,lat:10.3,tr:.7,land:1400,note:'ฝนตกมากที่สุดในประเทศ',rain:.6},
+ {id:'surat',name:'ท่าชนะ',prov:'สุราษฎร์ธานี',m:60,lon:99.18,lat:9.55,tr:.6,land:1600,note:'ใกล้ทางหลวงสายใต้ ขนส่งถูก'},
+ {id:'krabi',name:'คลองท่อม',prov:'กระบี่',m:50,lon:99.15,lat:7.95,tr:.7,land:1800,note:'แข่งกับสวนปาล์มและยาง ฝนชุก',rain:.5}
+].map(s=>{const z=bandOf(s.m);return{...BAND[z],...s,z,alt:fmtN(s.m)+' ม.'}});
+function fmtN(n){return Math.round(n).toLocaleString('th-TH')}
 const BEANS={
  arabica:{name:'อาราบิก้า',sci:'Coffea arabica',yield:400,ratio:.16,q:82,price:300,slope:.06,pm:1,age:[0,0,.3,.7,1],rust:1,
   fit:{low:[.35,-6],mid:[.75,-2],high:[1,1],peak:[.85,3]},desc:'กลิ่นหอมซับซ้อน ราคาต่อกิโลสูง ผลผลิตต่อไร่ต่ำ'},
@@ -271,7 +289,7 @@ const PLAN={
   const dh=F.h+P.h+W.h*(yg?1.8:1)+X.h-3;
   return{L,days:240,avg:.5,dh,info:[['แรงงานที่ต้องใช้',f1(pd)+' แรง'],['สุขภาพต้นหลังดูแล (ก่อนเหตุการณ์)',fmt(clamp(S.health+dh,0,100))+'/100'],['ต้นอายุ',S.age+' ปี · '+(yg?'ยังไม่ให้ผล':'ให้ผล '+Math.round(ageF()*100)+'%')]]}},
  harvest(){const t=T(),z=Z(),b=Bn(),h=HARV[S.o.harv];
-  const exp=t.rai*b.yield*b.fit[z.id][0]*ageF()*hf()*S.yMul*S.pMul;const L=[];
+  const exp=t.rai*b.yield*b.fit[z.z][0]*ageF()*hf()*S.yMul*S.pMul;const L=[];
   L.push(...laborLines(exp/h.rate,t.family*60,'เก็บเกี่ยว'));
   L.push({l:`ขนส่งผลสดลงจากแปลง ${fmt(exp)} กก. × ฿${z.tr}`,c:'ขนส่ง',a:exp*z.tr,k:'op'});
   return{L,days:60,avg:.5,exp,info:[['ผลสดที่คาดว่าจะได้',fmt(exp)+' กก.'],['แรงงานเก็บ',f1(exp/h.rate)+' แรง'],['ค่าแรงปีนี้',B(wage())+'/วัน']]}},
@@ -335,9 +353,9 @@ function events(){
   say(`ภัยแล้ง ฝนทิ้งช่วงนาน${irr?' ระบบน้ำหยดช่วยไว้ได้มาก':sh?' ไม้บังร่มช่วยลดความเสียหายครึ่งหนึ่ง':''} ผลผลิตลด ${Math.round(25*m)}%`,'bad');
   if(yg&&!irr&&o.weed===0){const c=t.rai*.15*PLANT;push('event',{l:'ปลูกซ่อมต้นกล้าที่ตาย 15%',c:'ลงทุนปลูกใหม่',a:c,k:'op'});S.health-=10;say(`ต้นกล้าตาย 15% จากแล้งและหญ้าแย่งน้ำ ต้องปลูกซ่อม ${B(c)}`,'bad')}}
  if(z.frost&&hit(z.frost)){any=true;const m=sh?.35:1;S.yMul*=1-.3*m;S.health-=15*m;say(`น้ำค้างแข็งลงยอดดอย ใบไหม้${sh?' ไม้บังร่มช่วยกันไว้ได้':''} ผลผลิตลด ${Math.round(30*m)}%`,'bad')}
- if(b.rust&&hit(z.id==='low'||z.id==='mid'?.3:.18)){any=true;let m=1-X.m;if(S.health>75)m*=.5;S.yMul*=1-.2*m;S.health-=12*m;
+ if(b.rust&&hit(z.z==='low'||z.z==='mid'?.3:.18)){any=true;let m=1-X.m;if(S.health>75)m*=.5;S.yMul*=1-.2*m;S.health-=12*m;
   say(`โรคราสนิมระบาด${X.m?` (${X.name}ช่วยลดความเสียหาย)`:''}${S.health>75?' ต้นแข็งแรงจึงเสียหายน้อยลง':''} ผลผลิตลด ${Math.round(20*m)}%`,'bad')}
- if(!yg&&hit(z.id==='low'?.3:.2)){any=true;const m=1-X.m;S.evDef+=8*m;S.yMul*=1-.1*m;say(`มอดเจาะผลกาแฟระบาด${X.m?` (${X.name}ช่วยไว้)`:''} ตำหนิเพิ่ม ${f1(8*m)}%`,'bad')}
+ if(!yg&&hit(z.z==='low'?.3:.2)){any=true;const m=1-X.m;S.evDef+=8*m;S.yMul*=1-.1*m;say(`มอดเจาะผลกาแฟระบาด${X.m?` (${X.name}ช่วยไว้)`:''} ตำหนิเพิ่ม ${f1(8*m)}%`,'bad')}
  if(hit(.08)){any=true;const c=t.rai*500;push('event',{l:'ซ่อมแซมแปลงหลังพายุ',c:'ซ่อมบำรุง',a:c,k:'op'});S.health-=12;S.yMul*=.92;say(`พายุฝนและดินสไลด์ กิ่งหัก ต้องซ่อมแปลง ${B(c)}`,'bad')}
  if(hit(.15)){any=true;S.wageM*=1.25;say(`แรงงานขาดแคลน ค่าจ้างปีนี้ขึ้นเป็น ${B(wage())}/วัน`,'bad')}
  if(hit(.12)){any=true;S.market=clamp(S.market*1.15,.75,1.3);say('ราคากาแฟโลกพุ่ง ราคารับซื้อในประเทศขึ้นตาม','good')}
@@ -356,7 +374,7 @@ const DO={
   events();S.stage='harvest';S.phase='events'},
  harvest(){const pl=PLAN.harvest(),z=Z(),b=Bn(),h=HARV[S.o.harv];book('harvest',pl);
   let kg=pl.exp*(.9+rng()*.2);if(h.loss)kg*=1-h.loss;
-  S.q=b.q+b.fit[z.id][1]+S.careQ+(S.health-70)/15+h.q+S.evQ;S.def=3+h.def+S.evDef;
+  S.q=b.q+b.fit[z.z][1]+S.careQ+(S.health-70)/15+h.q+S.evQ;S.def=3+h.def+S.evDef;
   S.kg=kg;S.cherry=kg;S.form='cherry';moveMarket(.06);snap('ขายผลเชอร์รี่สด');S.phase='sell';S.pct=0},
  process(){const pl=PLAN.process(),p=PROC[S.o.proc],b=Bn();book('process',pl);S.proc=p.id;
   if(p.tank){if(rng()<T().fail){S.q-=3;S.def+=3;say('ถังหมักควบคุมอุณหภูมิไม่อยู่ เกิดกลิ่นหมักเกิน คุณภาพลดลง','bad')}else{S.q+=p.q*b.pm;say('หมักไร้อากาศสำเร็จ ได้กลิ่นผลไม้ซับซ้อน','good')}}
@@ -414,21 +432,24 @@ function tree(){
  <ellipse cx="110" cy="208" rx="80" ry="12" fill="#000" opacity=".14"/><path d="M20 210Q110 196 200 210V230H20Z" fill="#7b5236"/>
  <g transform="translate(110 205) scale(${s})"><path d="M-6 0C-4-40-6-70 0-110C4-70 6-40 6 0Z" fill="#5a3a26"/>
  ${cl.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${44-i*2}" ry="${32-i}" fill="${i%2?dark:leaf}"/>`).join('')}${berries}</g></svg>`}
-function mountain(){
- const bands=[['peak',40,148,'#7d9c93'],['high',148,226,'#3f7458'],['mid',226,296,'#4b8a4a'],['low',296,370,'#6a9a3a']];
- const lab={peak:[330,122],high:[300,196],mid:[260,270],low:[250,343]};
- const trees=[[420,262],[520,300],[610,330],[440,340],[90,345],[455,205],[110,300]];const sel=bands.find(b=>b[0]===S.zone);
- return`<svg viewBox="0 0 800 370" role="img" aria-label="ภาพตัดภูเขาแบ่งพื้นที่ตามระดับความสูง">
- <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c98a"/><stop offset="1" stop-color="#fde9d0"/></linearGradient>
- <clipPath id="mt"><path d="M0 370V330C110 300 200 140 330 40C420 100 560 230 800 320V370Z"/></clipPath></defs>
- <rect width="800" height="370" fill="url(#sky)"/><circle cx="640" cy="90" r="38" fill="#fff4d8"/>
- <path d="M380 370C500 220 560 160 640 140C700 170 760 220 800 230V370Z" fill="#c9b79c" opacity=".7"/>
- <g clip-path="url(#mt)">${bands.map(([id,y1,y2,c])=>`<rect class="zone-band" data-act="zone" data-v="${id}" x="0" y="${y1}" width="800" height="${y2-y1}" fill="${c}" opacity="${!S.zone||S.zone===id?1:.45}"/>`).join('')}
- ${trees.map(([x,y])=>`<g transform="translate(${x} ${y})" pointer-events="none"><ellipse cx="0" cy="6" rx="15" ry="4" fill="#000" opacity=".18"/><path d="M0 4C-16 2-14-14-6-20C-2-28 8-26 10-18C18-14 16 4 0 4Z" fill="#1f4d33"/><circle cx="-4" cy="-6" r="2.4" fill="#c8102e"/><circle cx="4" cy="-10" r="2.4" fill="#c8102e"/><circle cx="6" cy="-2" r="2.4" fill="#c8102e"/></g>`).join('')}
- ${sel?`<rect x="0" y="${sel[1]}" width="800" height="${sel[2]-sel[1]}" fill="none" stroke="#c8102e" stroke-width="6" pointer-events="none"/>`:''}</g>
- <path d="M300 46c40-14 80-10 104 4c-30 10-70 12-104-4z" fill="#fff" opacity=".8" pointer-events="none"/>
- ${ZONES.map(z=>`<text x="${lab[z.id][0]}" y="${lab[z.id][1]}" text-anchor="middle" fill="#fff" font-size="20" stroke="#1d3326" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${z.name} · ${z.alt}</text>`).join('')}
- </svg>`}
+const THAI=[[99.89,20.43],[100.09,20.35],[100.4,20.22],[100.5,20.15],[100.58,19.8],[100.95,19.6],[101.25,19.55],[101.28,19.05],[101.2,18.6],[101.05,18.4],[101.0,17.85],[101.4,17.6],[101.7,17.88],[102.1,18.15],[102.6,17.95],[103.0,18.3],[103.3,18.4],[103.7,18.35],[104.0,18.25],[104.5,17.7],[104.8,17.4],[104.8,16.9],[104.75,16.5],[105.05,16.1],[105.45,15.8],[105.6,15.4],[105.6,15.0],[105.4,14.4],[105.0,14.35],[104.5,14.38],[104.0,14.35],[103.5,14.42],[103.0,14.3],[102.75,13.95],[102.55,13.6],[102.4,13.35],[102.35,13.0],[102.5,12.65],[102.75,12.15],[102.92,11.65],[102.6,12.0],[102.35,12.2],[102.15,12.45],[101.8,12.65],[101.4,12.68],[100.95,12.66],[100.9,13.1],[100.95,13.45],[100.6,13.55],[100.25,13.48],[99.98,13.3],[99.95,12.95],[99.97,12.5],[99.82,11.95],[99.62,11.35],[99.48,10.95],[99.2,10.4],[99.2,9.9],[99.3,9.3],[99.6,9.25],[99.95,9.25],[100.1,8.6],[100.3,8.15],[100.5,7.5],[100.6,7.2],[101.0,6.9],[101.4,6.85],[101.9,6.4],[102.1,6.22],[101.85,5.85],[101.6,5.83],[101.25,5.75],[101.05,6.15],[100.75,6.45],[100.35,6.55],[100.15,6.7],[99.8,7.1],[99.55,7.35],[99.3,7.75],[98.95,8.05],[98.7,8.25],[98.35,8.3],[98.25,8.75],[98.3,9.2],[98.5,9.65],[98.6,10.0],[98.75,10.45],[99.05,10.95],[99.4,11.4],[99.6,11.85],[99.35,12.4],[99.15,12.9],[99.2,13.3],[98.9,13.6],[98.55,14.1],[98.25,14.6],[98.4,15.1],[98.6,15.35],[98.55,16.0],[98.85,16.3],[98.6,16.75],[98.2,17.2],[97.75,17.8],[97.65,18.4],[97.35,18.6],[97.75,19.2],[97.8,19.5],[97.95,19.7],[98.2,19.75],[98.5,19.72],[98.9,19.85],[99.1,20.1],[99.5,20.15]];
+const px=(lon,lat)=>[(lon-97.2)*40,(20.6-lat)*40];
+function thaiMap(){
+ const d='M'+THAI.map(p=>px(...p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+ const hills=[[98.3,18.9],[98.8,19.4],[99.4,19.0],[100.2,18.9],[100.8,18.6],[98.4,17.3],[98.7,15.6],[101.3,16.9],[99.0,11.6],[99.4,8.6]];
+ const sel=ZONES.find(z=>z.id===S.zone);
+ const lbl=(lon,lat,t,o)=>{const [x,y]=px(lon,lat);return`<text x="${x}" y="${y}" font-size="13" fill="${o||'#6a7d86'}" text-anchor="middle" pointer-events="none">${t}</text>`};
+ const pins=ZONES.filter(z=>z.id!==S.zone).concat(sel?[sel]:[]).map(z=>{const [x,y]=px(z.lon,z.lat),on=z.id===S.zone;
+  return`<g class="pin" data-act="zone" data-v="${z.id}"><title>${z.name} ${z.prov} ${z.alt}</title><circle cx="${x}" cy="${y}" r="${on?11:8}" fill="${z.c}" stroke="${on?'#c8102e':'#fff'}" stroke-width="${on?4:2}"/><circle cx="${x}" cy="${y}" r="14" fill="transparent"/></g>`}).join('');
+ let tag='';if(sel){const [x,y]=px(sel.lon,sel.lat),w=sel.name.length*8+70,left=x+w+18>344;const tx=left?x-16-w:x+16;
+  tag=`<g pointer-events="none"><rect x="${tx}" y="${y-15}" width="${w}" height="30" rx="8" fill="#22160f" opacity=".9"/><text x="${tx+10}" y="${y+5}" font-size="14" fill="#fff">${sel.name} · ${sel.alt}</text></g>`}
+ return`<svg viewBox="0 0 344 600" role="img" aria-label="แผนที่ประเทศไทยพร้อมจุดปลูกกาแฟ">
+ <rect width="344" height="600" rx="16" fill="#d6e8ef"/>
+ <path d="${d}" fill="#efe4cf" stroke="#b9a684" stroke-width="1.5" stroke-linejoin="round"/>
+ ${hills.map(([lo,la])=>{const [x,y]=px(lo,la);return`<path d="M${x-12} ${y+6}L${x-4} ${y-6}L${x+2} ${y+1}L${x+7} ${y-4}L${x+14} ${y+6}" fill="none" stroke="#b9a684" stroke-width="1.5" stroke-linejoin="round" pointer-events="none"/>`}).join('')}
+ ${(()=>{const [x,y]=px(100.5,13.75);return`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#22160f" transform="rotate(45 ${x} ${y})"/><text x="${x+9}" y="${y+4}" font-size="13" fill="#22160f">กรุงเทพฯ</text>`})()}
+ ${lbl(101.3,10.6,'อ่าวไทย')}${lbl(97.85,10.8,'อันดามัน')}${lbl(97.7,16.2,'เมียนมา')}${lbl(102.7,18.9,'ลาว')}${lbl(104.4,13.1,'กัมพูชา')}${lbl(103.1,5.9,'มาเลเซีย')}
+ ${pins}${tag}</svg>`}
 
 /* ================= มุมมอง ================= */
 const opt=(set,v,on,title,body,tags,dis)=>`<button type="button" class="opt" data-act="${set}" data-v="${v}" aria-pressed="${on}"${dis?' disabled':''}><b>${title}</b>${body?`<small>${body}</small>`:''}${tags?`<span class="tags">${tags}</span>`:''}</button>`;
@@ -462,11 +483,10 @@ const VIEW={
    tg(t.rai+' ไร่')+tg('ทุน '+B(t.cash))+tg('กู้ได้ '+B(t.credit))+tg('ครอบครัว '+t.family+' คน')+`<span class="tag">มี: ${Object.keys(t.owns).length?Object.entries(t.owns).map(([a,n])=>(M[a]||INFRA[a]).name+(M[a]&&n>1?' ×'+n:'')).join(', '):'ลานตากปูน'}</span>`)).join('')}</div>
   <div class="row"><label for="seed">รหัสฤดูกาล</label><input type="text" id="seed" value="${esc(S.seed)}" inputmode="numeric" autocomplete="off">
   <button class="go" type="button" data-act="next" ${S.type?'':'disabled'}>เลือกพื้นที่ปลูก</button></div>${history()}`},
- zone(){return`<h2>เลือกพื้นที่ปลูกตามระดับความสูง</h2><p class="note">แตะแถบบนภูเขาหรือการ์ดด้านล่าง</p>
-  <div class="sec" style="border-radius:16px;overflow:hidden">${mountain()}</div>
-  <div class="grid sec">${ZONES.map(z=>opt('zone',z.id,S.zone===z.id,`${z.name} · ${z.alt}`,`${z.where}. ${z.note}`,
-   tg('ฝนช่วงตาก '+Math.round(z.rain*100)+'%')+tg('ขนส่ง ฿'+z.tr+'/กก.')+tg('ค่าที่ดิน ฿'+fmt(z.land)+'/ไร่'))).join('')}</div>
-  <div class="row"><button class="ghost" type="button" data-act="back">ย้อนกลับ</button><button class="go" type="button" data-act="next" ${S.zone?'':'disabled'}>เลือกสายพันธุ์</button></div>`},
+ zone(){const sel=Z();return`<h2>เลือกพื้นที่ปลูกบนแผนที่</h2><p class="note">แตะจุดบนแผนที่หรือรายการด้านข้าง สีของจุดบอกระดับความสูง: ส้ม ต่ำกว่า 600 ม. · เหลืองมะกอก 600–1,000 ม. · เขียว 1,000–1,400 ม. · ฟ้าเทา 1,400 ม. ขึ้นไป</p>
+  <div class="mapw sec"><div>${thaiMap()}</div><div class="list">${ZONES.map(z=>opt('zone',z.id,S.zone===z.id,`<span class="dot" style="background:${z.c}"></span>${z.name} · ${z.prov}`,`สูง ${z.alt} · ${z.note}`,
+   tg('ฝนช่วงตาก '+Math.round(z.rain*100)+'%')+tg('ภัยแล้ง '+Math.round(z.drought*100)+'%')+(z.frost?tg('น้ำค้างแข็ง '+Math.round(z.frost*100)+'%'):'')+tg('ขนส่ง ฿'+z.tr+'/กก.')+tg('ที่ดิน ฿'+fmt(z.land)+'/ไร่'))).join('')}</div></div>
+  <div class="row"><button class="ghost" type="button" data-act="back">ย้อนกลับ</button><button class="go" type="button" data-act="next" ${sel?'':'disabled'}>${sel?'ปลูกที่'+sel.name+' แล้วเลือกสายพันธุ์':'เลือกพื้นที่ก่อน'}</button></div>`},
  bean(){return`<h2>เลือกสายพันธุ์กาแฟ</h2><p class="note">ทั้ง 4 สายพันธุ์ปลูกได้ในไทย ผลผลิตและคุณภาพจริงขึ้นกับพื้นที่ที่คุณเลือก ซึ่งจะรู้ได้ตอนเก็บเกี่ยว</p>
   <div class="grid sec">${Object.entries(BEANS).map(([k,b])=>opt('bean',k,S.bean===k,b.name,`<i>${b.sci}</i><br>${b.desc}`,tg('ให้ผลแรกปีที่ '+(b.age.findIndex(x=>x>0)+1)+' หลังปลูก')+tg('ให้ผลเต็มที่ปีที่ '+b.age.length))).join('')}</div>
   <div class="sec"><h3>เริ่มจาก</h3><div class="grid">${opt('start','old',S.start==='old','รับช่วงสวนเดิม','ต้นอายุ 6 ปี ให้ผลเต็มที่แล้ว สุขภาพต้นปานกลาง')}${opt('start','new',S.start==='new','ปลูกใหม่',`ลงทุนต้นกล้า ฿${fmt(PLANT)}/ไร่ ต้องดูแลหลายปีก่อนเก็บผลได้`)}</div></div>
@@ -524,7 +544,7 @@ function final(){const f=fin(),nw=netWorth(),d=nw-S.nw0,t=T();
  let cum=0,pay=null;S.ylog.forEach(r=>{cum+=r.cf;if(pay==null&&cum>=0&&r.y>0)pay=r.y});
  const mx=Math.max(1,...S.ylog.map(r=>Math.abs(r.econ)));
  return`<h2>${d>=0?`ความมั่งคั่งเพิ่มขึ้น ${B(d)} ใน ${S.years} ปี`:`ความมั่งคั่งลดลง ${B(-d)} ใน ${S.years} ปี`}</h2>
- <p class="note">${t.tag} · ${t.rai} ไร่ · ${Z().name} ${Z().alt} · ${Bn().name} · ${S.start==='new'?'ปลูกใหม่':'สวนเดิม'} · รหัส ${esc(S.seed)}</p>
+ <p class="note">${t.tag} · ${t.rai} ไร่ · ${Z().name} ${Z().prov} ${Z().alt} · ${Bn().name} · ${S.start==='new'?'ปลูกใหม่':'สวนเดิม'} · รหัส ${esc(S.seed)}</p>
  <div class="figs">
   <div class="kpi">ความมั่งคั่งตอนเริ่ม<strong>${B(S.nw0)}</strong></div><div class="kpi ${d<0?'neg':'pos'}">ความมั่งคั่งตอนจบ<strong>${B(nw)}</strong></div>
   <div class="kpi">เงินสดคงเหลือ<strong>${B(S.cash)}</strong></div><div class="kpi">มูลค่าซากเครื่องจักรและโครงสร้าง<strong>${B(machBook())}</strong></div>
@@ -550,7 +570,7 @@ function side(){
  const t=T(),loan=Math.max(0,-S.cash),inGame=!['player','zone','bean'].includes(S.stage);
  if(!inGame)return`<div class="box"><h3>${t.tag}</h3><p class="note">${t.name}</p><div class="big" style="margin-top:10px">${B(t.cash)}</div><p class="note">เงินทุนเริ่มต้น · ${t.rai} ไร่ · กู้ได้ ${B(t.credit)}</p></div>`;
  const hc=S.health>65?'var(--leaf)':S.health>40?'#d9a441':'var(--cherry)';
- return`<div class="box"><h3>${t.tag} · ปีที่ ${S.year}/${S.years}</h3><p class="note">${t.rai} ไร่ · ${Z().name} · ${Bn().name}</p>
+ return`<div class="box"><h3>${t.tag} · ปีที่ ${S.year}/${S.years}</h3><p class="note">${t.rai} ไร่ · ${Z().name} ${Z().prov} (${Z().alt}) · ${Bn().name}</p>
  <div class="big" style="margin-top:10px">${B(Math.max(0,S.cash))}</div><p class="note">เงินสด${loan?` · ใช้เงินกู้ <b class="warn">${B(loan)}</b>`:''} · วงเงินกู้เหลือ ${B(Math.max(0,t.credit-loan))}</p>
  <hr><dl><dt>อายุต้นกาแฟ</dt><dd>${S.age} ปี</dd><dt>สุขภาพต้น</dt><dd>${Math.round(S.health)}/100</dd></dl><div class="hb"><i style="width:${S.health}%;background:${hc}"></i></div>
  <dl>${S.form&&S.kg>0?`<dt>สต็อก</dt><dd>${FORM[S.form]}</dd><dt>น้ำหนัก</dt><dd>${fmt(S.kg)} กก.</dd><dt>คะแนนคัพคาดการณ์</dt><dd>${f1(qEff())}</dd><dt>เมล็ดตำหนิ</dt><dd>${f1(S.def)}%</dd>`:''}
