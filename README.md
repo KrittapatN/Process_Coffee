@@ -21,3 +21,13 @@
 ทุกตัวเลือกมีภาพประกอบวาดด้วย SVG ในไฟล์ ไม่ต้องโหลดรูปจากภายนอก
 
 ไฟล์เดียว `index.html` (HTML + CSS + JavaScript ไม่มี dependency นอกจาก Google Fonts) เปิดในเบราว์เซอร์ได้เลย
+
+## English
+
+The game is available in Thai and English. Use the **English / ภาษาไทย** button at the top to switch, or open
+https://krittapatn.github.io/Process_Coffee/?lang=en. The choice is remembered on your device.
+
+Thai Coffee Trail is a multi-year simulation of a Thai coffee farm business. Pick a farmer type (low, medium or high
+cost), choose a plot on a map of 18 real coffee sites in Thailand, plant Arabica, Robusta, Liberica or Excelsa, care for
+the trees each year, face random events, then process, dry, mill and roast, buying or renting machines and selling at
+any stage. Every step tracks cash costs, labour, depreciation and hidden costs. Game length can be set from 1 to 20 years.
